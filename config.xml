@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+    <name>yotpo_reviews</name>
+    <displayName><![CDATA[Yotpo Reviews]]></displayName>
+    <version><![CDATA[1.0.0]]></version>
+    <description><![CDATA[Yotpo product reviews, star ratings, and post-purchase emails. Supports API v1 (legacy) and Core API v3. Compatible with PrestaShop 1.7.x - 8.x.]]></description>
+    <author><![CDATA[Amar Amoretti — yaoki.academy]]></author>
+    <tab><![CDATA[advertising_marketing]]></tab>
+    <confirmUninstall>Are you sure you want to uninstall Yotpo Reviews?</confirmUninstall>
+    <is_configurable>1</is_configurable>
+    <need_instance>0</need_instance>
+    <limited_countries></limited_countries>
+</module>
