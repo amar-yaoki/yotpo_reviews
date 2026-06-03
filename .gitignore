@@ -1,0 +1,17 @@
+# PrestaShop
+config.xml
+*.tpl.php
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Module cache
+var/

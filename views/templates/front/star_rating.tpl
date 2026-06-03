@@ -1,0 +1,10 @@
+<div
+    class="yotpo-widget"
+    data-yotpo-app-key="{$yotpo_app_key|escape:'html':'UTF-8'}"
+    data-yotpo-product-id="{$yotpo_product_id|intval}"
+    data-yotpo-product-name="{$yotpo_product_name|escape:'html':'UTF-8'}"
+    data-yotpo-product-url="{$yotpo_product_url|escape:'html':'UTF-8'}"
+    data-yotpo-product-image="{$yotpo_product_image|escape:'html':'UTF-8'}"
+    data-yotpo-product-description="{$yotpo_product_description|escape:'html':'UTF-8'}"
+    data-yotpo-product-price="{$yotpo_product_price|escape:'html':'UTF-8'}">
+</div>
