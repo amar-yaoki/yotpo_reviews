@@ -1,0 +1,5 @@
+.bin
+.github
+.env
+docker-composer.yml
+.tmp
