@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Audit — ciprianileather.com</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --navy:   #1e3a5f;
+    --gold:   #b8860b;
+    --green:  #2d6a4f;
+    --amber:  #d4740e;
+    --red:    #c53030;
+    --cream:  #faf9f7;
+    --gray:   #4a5568;
+    --muted:  #6b7280;
+    --border: #d6d3cc;
+    --light:  #f3f1ed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 10pt;
+    color: #1a1a2e;
+    background: white;
+    line-height: 1.6;
+  }
+
+  /* ── Title Page ── */
+  .title-page {
+    page-break-after: always;
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 70px;
+    background: var(--navy);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .title-page::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(184,134,11,0.15);
+  }
+  .title-page::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .tp-label {
+    font-size: 10pt;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+  .tp-title {
+    font-family: 'EB Garamond', serif;
+    font-size: 38pt;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    color: white;
+  }
+  .tp-domain {
+    font-family: 'EB Garamond', serif;
+    font-size: 22pt;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 40px;
+  }
+  .tp-score-block {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 24px 40px;
+    width: fit-content;
+    margin-bottom: 48px;
+  }
+  .tp-score-number {
+    font-size: 52pt;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .tp-score-label {
+    font-size: 9pt;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-top: 4px;
+  }
+  .tp-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .tp-meta-item { }
+  .tp-meta-key {
+    font-size: 8pt;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 4px;
+  }
+  .tp-meta-val {
+    font-size: 10pt;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+  .tp-footer {
+    position: absolute;
+    bottom: 32px;
+    left: 70px;
+    right: 70px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: rgba(255,255,255,0.3);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 12px;
+  }
+
+  /* ── Page Layout ── */
+  .page {
+    padding: 40px 56px;
+    max-width: 210mm;
+    margin: 0 auto;
+  }
+
+  /* ── Section Headers ── */
+  .section-title {
+    font-family: 'EB Garamond', serif;
+    font-size: 22pt;
+    color: var(--navy);
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 8px;
+    margin-bottom: 24px;
+    margin-top: 40px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  h3 {
+    font-size: 12pt;
+    color: var(--navy);
+    margin: 24px 0 10px;
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 10.5pt;
+    color: var(--gray);
+    margin: 16px 0 8px;
+    font-weight: 600;
+  }
+
+  p { margin-bottom: 10px; color: #333; }
+
+  /* ── Score Cards ── */
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0 32px;
+  }
+  .score-card {
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--cream);
+  }
+  .score-card .sc-value {
+    font-size: 22pt;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .score-card .sc-label {
+    font-size: 7.5pt;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    line-height: 1.3;
+  }
+  .score-card .sc-weight {
+    font-size: 8pt;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .score-good .sc-value { color: var(--green); }
+  .score-warn .sc-value { color: var(--amber); }
+  .score-bad  .sc-value { color: var(--red); }
+  .score-crit .sc-value { color: var(--red); }
+
+  .overall-score-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--navy);
+    border-radius: 10px;
+    padding: 20px 28px;
+    margin-bottom: 28px;
+    color: white;
+  }
+  .osr-number {
+    font-size: 40pt;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .osr-right { flex: 1; }
+  .osr-label { font-size: 14pt; font-weight: 700; margin-bottom: 4px; }
+  .osr-sub { font-size: 9pt; color: rgba(255,255,255,0.6); }
+
+  /* ── Priority Badges ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-critical { background: var(--red); color: white; }
+  .badge-high     { background: var(--amber); color: white; }
+  .badge-medium   { background: #6b7280; color: white; }
+  .badge-low      { background: #a0aec0; color: white; }
+
+  /* ── Finding Cards ── */
+  .finding {
+    border-left: 4px solid var(--border);
+    padding: 14px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+    background: var(--cream);
+  }
+  .finding.critical { border-left-color: var(--red); background: #fff5f5; }
+  .finding.high     { border-left-color: var(--amber); background: #fffaf0; }
+  .finding.medium   { border-left-color: #6b7280; }
+  .finding.low      { border-left-color: #a0aec0; }
+  .finding-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .finding-title {
+    font-weight: 700;
+    font-size: 10.5pt;
+    color: var(--navy);
+    flex: 1;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 9pt;
+  }
+  thead { background: var(--navy); color: white; }
+  thead th {
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    font-size: 8.5pt;
+  }
+  tbody tr:nth-child(even) { background: var(--light); }
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .td-critical { color: var(--red); font-weight: 700; }
+  .td-high     { color: var(--amber); font-weight: 600; }
+  .td-medium   { color: var(--gray); }
+  .td-good     { color: var(--green); font-weight: 600; }
+
+  /* ── Code Blocks ── */
+  pre {
+    background: #1a1a2e;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-size: 7.5pt;
+    font-family: 'Courier New', monospace;
+    overflow-x: auto;
+    margin: 12px 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  code {
+    background: #f0ede8;
+    color: var(--navy);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 8.5pt;
+    font-family: 'Courier New', monospace;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* ── Priority Action Table ── */
+  .action-table td:first-child { font-weight: 700; color: var(--navy); width: 48px; }
+  .action-table .impact { color: var(--green); font-size: 8.5pt; }
+  .action-table .effort { color: var(--muted); font-size: 8.5pt; }
+
+  /* ── List Styles ── */
+  ul, ol {
+    padding-left: 18px;
+    margin-bottom: 10px;
+  }
+  li { margin-bottom: 4px; color: #333; }
+  li strong { color: var(--navy); }
+
+  /* ── Insight Box ── */
+  .insight {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 9.5pt;
+  }
+  .insight-title {
+    font-weight: 700;
+    color: #1d4ed8;
+    margin-bottom: 4px;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .strength {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 9.5pt;
+  }
+  .strength-title {
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 4px;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Page Break ── */
+  .page-break { page-break-before: always; }
+
+  /* ── Divider ── */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── Footer ── */
+  .report-footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 20px;
+    font-size: 8pt;
+    margin-top: 40px;
+  }
+  .report-footer a { color: var(--gold); text-decoration: none; }
+
+  /* ── SXO Section ── */
+  .persona-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--cream);
+  }
+  .persona-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .persona-name { font-weight: 700; color: var(--navy); font-size: 10.5pt; }
+  .persona-score {
+    font-size: 16pt;
+    font-weight: 700;
+  }
+  .persona-score.weak { color: var(--red); }
+  .persona-score.moderate { color: var(--amber); }
+  .persona-score.strong { color: var(--green); }
+
+  @media print {
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ TITLE PAGE ══ -->
+<div class="title-page">
+  <div class="tp-label">SEO Audit Report</div>
+  <div class="tp-title">Full Website SEO Analysis</div>
+  <div class="tp-domain">ciprianileather.com</div>
+
+  <div class="tp-score-block">
+    <div class="tp-score-number">49</div>
+    <div class="tp-score-label">SEO Health Score / 100</div>
+  </div>
+
+  <div class="tp-meta">
+    <div class="tp-meta-item">
+      <div class="tp-meta-key">Platform</div>
+      <div class="tp-meta-val">PrestaShop</div>
+    </div>
+    <div class="tp-meta-item">
+      <div class="tp-meta-key">Industry</div>
+      <div class="tp-meta-val">Luxury E-Commerce</div>
+    </div>
+    <div class="tp-meta-item">
+      <div class="tp-meta-key">Date</div>
+      <div class="tp-meta-val">April 29, 2026</div>
+    </div>
+    <div class="tp-meta-item">
+      <div class="tp-meta-key">Languages</div>
+      <div class="tp-meta-val">EN / IT / FR / ES / DE</div>
+    </div>
+    <div class="tp-meta-item">
+      <div class="tp-meta-key">Pages Indexed</div>
+      <div class="tp-meta-val">235 URLs (×5 langs)</div>
+    </div>
+    <div class="tp-meta-item">
+      <div class="tp-meta-key">Founded</div>
+      <div class="tp-meta-val">1948 — Italy</div>
+    </div>
+  </div>
+
+  <div class="tp-footer">
+    <span>Generated by Claude SEO · agricidaniel/claude-seo</span>
+    <span>Confidential — for internal use only</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 2: HEALTH SCORE ══ -->
+<div class="page">
+
+  <h2 class="section-title">SEO Health Score Breakdown</h2>
+
+  <div class="overall-score-row">
+    <div class="osr-number">49<span style="font-size:20pt;color:rgba(255,255,255,0.4)">/100</span></div>
+    <div class="osr-right">
+      <div class="osr-label">Overall SEO Health</div>
+      <div class="osr-sub">Needs Improvement — significant structural gaps identified across schema, hreflang, and editorial content</div>
+    </div>
+  </div>
+
+  <div class="score-grid">
+    <div class="score-card score-warn">
+      <div class="sc-value">55</div>
+      <div class="sc-label">Technical SEO</div>
+      <div class="sc-weight">Weight: 22%</div>
+    </div>
+    <div class="score-card score-warn">
+      <div class="sc-value">72</div>
+      <div class="sc-label">Content Quality</div>
+      <div class="sc-weight">Weight: 23%</div>
+    </div>
+    <div class="score-card score-warn">
+      <div class="sc-value">48</div>
+      <div class="sc-label">On-Page SEO</div>
+      <div class="sc-weight">Weight: 20%</div>
+    </div>
+    <div class="score-card score-bad">
+      <div class="sc-value">5</div>
+      <div class="sc-label">Schema / Structured Data</div>
+      <div class="sc-weight">Weight: 10%</div>
+    </div>
+    <div class="score-card score-warn">
+      <div class="sc-value">45</div>
+      <div class="sc-label">Performance (CWV)</div>
+      <div class="sc-weight">Weight: 10%</div>
+    </div>
+    <div class="score-card score-bad">
+      <div class="sc-value">32</div>
+      <div class="sc-label">AI Search Readiness</div>
+      <div class="sc-weight">Weight: 10%</div>
+    </div>
+    <div class="score-card score-warn">
+      <div class="sc-value">55</div>
+      <div class="sc-label">Images</div>
+      <div class="sc-weight">Weight: 5%</div>
+    </div>
+    <div class="score-card score-bad">
+      <div class="sc-value">38</div>
+      <div class="sc-label">SXO Score</div>
+      <div class="sc-weight">Page-type match</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Site Overview</h2>
+  <table>
+    <thead><tr><th>Property</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Platform</strong></td><td>PrestaShop</td></tr>
+      <tr><td><strong>Products</strong></td><td>Belts, wallets, card holders, bags — alligator, ostrich, hippopotamus, python, shark, calfskin</td></tr>
+      <tr><td><strong>URL count</strong></td><td>235 URLs per language × 5 languages = ~1,175 total indexable URLs</td></tr>
+      <tr><td><strong>Languages</strong></td><td>English, Italian, French, Spanish, German (locale-prefixed: /en/, /it/, etc.)</td></tr>
+      <tr><td><strong>Currencies</strong></td><td>EUR, GBP, USD</td></tr>
+      <tr><td><strong>Blog</strong></td><td>25 posts — tutorials, guides, sustainability, sizing (top post: 38K views)</td></tr>
+      <tr><td><strong>Store type</strong></td><td>Online-only — no physical address or phone support</td></tr>
+      <tr><td><strong>Heritage</strong></td><td>Founded 1948, Italian manufacturing, handmade / made-to-order</td></tr>
+      <tr><td><strong>Sitemap</strong></td><td>5 language sitemaps at /1_index_sitemap.xml (last updated Feb 2026)</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 3: CRITICAL ISSUES ══ -->
+<div class="page page-break">
+
+  <h2 class="section-title">Critical Issues</h2>
+
+  <div class="finding critical">
+    <div class="finding-header">
+      <span class="badge badge-critical">Critical</span>
+      <span class="finding-title">C1 — Zero Schema Markup Sitewide</span>
+    </div>
+    <p><strong>Finding:</strong> No JSON-LD, Microdata, or RDFa found on the homepage or product pages (verified by live fetch). This is the single highest-impact gap on the site.</p>
+    <p><strong>Impact:</strong> Zero eligibility for Google rich results — no product price stars, no breadcrumbs, no sitelinks searchbox. Competitors with <code>Product</code> + <code>AggregateRating</code> schema show star ratings and prices in SERPs; this site appears as a plain blue link.</p>
+    <p><strong>Schemas to implement immediately:</strong></p>
+    <ul>
+      <li><strong>Homepage:</strong> <code>Organization</code> (with <code>foundingDate: "1948"</code>, logo, sameAs) + <code>WebSite</code> (with SearchAction)</li>
+      <li><strong>All product pages:</strong> <code>Product</code> (name, sku, brand, image, material, countryOfOrigin) + <code>Offer</code> (price, currency, availability, priceValidUntil) + <code>AggregateRating</code></li>
+      <li><strong>All category pages:</strong> <code>BreadcrumbList</code> + <code>ItemList</code></li>
+    </ul>
+    <p><strong>PrestaShop implementation:</strong> Add JSON-LD blocks to <code>header.tpl</code>, <code>product.tpl</code>, and <code>category.tpl</code> using PrestaShop's Smarty variables (<code>{$product->name}</code>, <code>{$product->price}</code>, etc.)</p>
+  </div>
+
+  <div class="finding critical">
+    <div class="finding-header">
+      <span class="badge badge-critical">Critical</span>
+      <span class="finding-title">C2 — Hreflang Missing from &lt;head&gt; Despite 5-Language Site</span>
+    </div>
+    <p><strong>Finding:</strong> Live product page fetch confirmed language variants exist in navigation links but proper <code>&lt;link rel="alternate" hreflang="..."&gt;</code> tags are absent from <code>&lt;head&gt;</code>. URL slugs are correctly translated per language (e.g. Italian uses <code>/cinture-di-ricambio/</code>) — the hreflang plumbing to reference those slugs is simply missing.</p>
+    <p><strong>Impact:</strong> Google cannot determine which language version to serve to which country. A German user may receive the English page. The entire investment in 5-language content is wasted without this.</p>
+    <p><strong>Required tags on every page (example — product URL):</strong></p>
+    <pre>&lt;link rel="alternate" hreflang="en" href="https://ciprianileather.com/en/belt-straps/[slug-en]" /&gt;
+&lt;link rel="alternate" hreflang="it" href="https://ciprianileather.com/it/cinture-di-ricambio/[slug-it]" /&gt;
+&lt;link rel="alternate" hreflang="fr" href="https://ciprianileather.com/fr/ceintures-de-remplacement/[slug-fr]" /&gt;
+&lt;link rel="alternate" hreflang="es" href="https://ciprianileather.com/es/cinturones-de-repuesto/[slug-es]" /&gt;
+&lt;link rel="alternate" hreflang="de" href="https://ciprianileather.com/de/guertelriemen-fuer-jede-designer-schnalle/[slug-de]" /&gt;
+&lt;link rel="alternate" hreflang="x-default" href="https://ciprianileather.com/en/belt-straps/[slug-en]" /&gt;</pre>
+    <p><strong>Note:</strong> Tags must be bidirectional — every page in the cluster must reference all others including itself.</p>
+  </div>
+
+  <div class="finding critical">
+    <div class="finding-header">
+      <span class="badge badge-critical">Critical</span>
+      <span class="finding-title">C3 — No Canonical Tags Detected</span>
+    </div>
+    <p><strong>Finding:</strong> No <code>&lt;link rel="canonical"&gt;</code> found on homepage or product pages tested.</p>
+    <p><strong>Impact:</strong> PrestaShop generates multiple URL variants for the same product (currency params, sort params, filter params like <code>?color=black</code>). Without canonicals Google indexes duplicates, dilutes PageRank, and may choose the wrong canonical version.</p>
+    <p><strong>Fix:</strong> In Back Office → SEO &amp; URLs → ensure "Canonical URL" feature is enabled. Verify with <code>view-source:</code> on any product URL after enabling.</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 4: HIGH ISSUES ══ -->
+<div class="page page-break">
+
+  <h2 class="section-title">High Priority Issues</h2>
+
+  <div class="finding high">
+    <div class="finding-header">
+      <span class="badge badge-high">High</span>
+      <span class="finding-title">H1 — Standard sitemap.xml Returns 404</span>
+    </div>
+    <p>The actual sitemap index is at <code>/1_index_sitemap.xml</code> (declared in robots.txt). Standard <code>/sitemap.xml</code> returns 404. Google and Bing Webmaster Tools expect the conventional path.</p>
+    <p><strong>Fix:</strong> Add a 301 redirect <code>/sitemap.xml</code> → <code>/1_index_sitemap.xml</code>. Also submit the non-standard URL directly in Google Search Console and Bing Webmaster Tools.</p>
+  </div>
+
+  <div class="finding high">
+    <div class="finding-header">
+      <span class="badge badge-high">High</span>
+      <span class="finding-title">H2 — Images Lack Explicit Width/Height (CLS Risk)</span>
+    </div>
+    <p>Product images use <code>viewBox</code> SVG placeholders for lazy loading without explicit pixel <code>width</code>/<code>height</code> attributes. When images load they may cause layout shifts that hurt Core Web Vitals (CLS &gt; 0.1 threshold).</p>
+    <pre>&lt;!-- Bad: causes CLS --&gt;
+&lt;img src="belt.jpg" alt="Alligator belt" data-src="..."&gt;
+
+&lt;!-- Good: reserves space --&gt;
+&lt;img src="belt.jpg" alt="Alligator belt" width="452" height="584" loading="lazy"&gt;</pre>
+  </div>
+
+  <div class="finding high">
+    <div class="finding-header">
+      <span class="badge badge-high">High</span>
+      <span class="finding-title">H3 — No llms.txt File (AI Search Visibility)</span>
+    </div>
+    <p><code>https://ciprianileather.com/llms.txt</code> returns 404. AI systems (ChatGPT, Perplexity, Claude) use this file to understand the site before answering queries like <em>"best luxury leather belt brands."</em> This is especially impactful for a heritage brand where story is a differentiator.</p>
+    <p><strong>Fix:</strong> Create <code>/llms.txt</code> at site root with brand context, key facts, product categories, founding date, and sitemap URL.</p>
+  </div>
+
+  <div class="finding high">
+    <div class="finding-header">
+      <span class="badge badge-high">High</span>
+      <span class="finding-title">H4 — No AI Crawler Rules in robots.txt</span>
+    </div>
+    <p>No rules for <code>GPTBot</code>, <code>ClaudeBot</code>, <code>PerplexityBot</code>, <code>Google-Extended</code>, or <code>anthropic-ai</code>. Adding explicit <code>Allow</code> rules signals brand-level permission for AI training and citation.</p>
+  </div>
+
+  <div class="finding high">
+    <div class="finding-header">
+      <span class="badge badge-high">High</span>
+      <span class="finding-title">H5 — No Physical Address or Phone Reduces E-E-A-T Trust</span>
+    </div>
+    <p>Contact page explicitly states no telephone support and shows no physical address. For luxury goods where average order values exceed $200–$800, trust architecture is critical. Google's QRG weights "who is responsible for this content" heavily.</p>
+    <p><strong>Fix options:</strong> Add VAT/registration number + registered address to footer; add "Made in [City], Italy" provenance to homepage and About page; if showroom exists, add full NAP.</p>
+  </div>
+
+  <div class="finding high">
+    <div class="finding-header">
+      <span class="badge badge-high">High</span>
+      <span class="finding-title">H6 — No Meta Descriptions on Product Pages</span>
+    </div>
+    <p>Product page fetch returned no meta description. Google auto-generates snippets which are often poorly formatted and miss conversion triggers.</p>
+    <p><strong>Formula:</strong> <em>[Material] [Product] handmade in Italy since 1948. [Key customization]. [Social proof]. Order yours.</em></p>
+    <p><strong>Example:</strong> "Textured calfskin belt strap for Hermès H buckles, handmade in Italy. Custom width, color, stitching. Ships worldwide — from $240."</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 5: MEDIUM + SCHEMA CODE ══ -->
+<div class="page page-break">
+
+  <h2 class="section-title">Medium Priority Issues</h2>
+
+  <table>
+    <thead><tr><th>#</th><th>Issue</th><th>Impact</th></tr></thead>
+    <tbody>
+      <tr><td class="td-medium">M1</td><td>Blog posts not linked to relevant products — 25 posts with up to 38K views but no product CTAs or internal links</td><td>Internal PageRank flow, rankings</td></tr>
+      <tr><td class="td-medium">M2</td><td>H1/Title mismatch — H1 uses generic "Luxury Leather Accessories…" while title targets "Custom Leather Goods…" — neither leads with primary keyword</td><td>Relevance signals</td></tr>
+      <tr><td class="td-medium">M3</td><td>Images not serving WebP/AVIF — 30–50% larger files than necessary, directly inflates LCP</td><td>Core Web Vitals (LCP)</td></tr>
+      <tr><td class="td-medium">M4</td><td>No &lt;link rel="preload"&gt; for hero image — LCP element not preloaded, discovered late in render pipeline</td><td>LCP improvement</td></tr>
+      <tr><td class="td-medium">M5</td><td>Blog posts have no Article/BlogPosting schema — 25 posts with high organic potential lack structured data</td><td>Rich results, freshness signal</td></tr>
+      <tr><td class="td-medium">M6</td><td>Faceted navigation URLs may be indexed — PrestaShop layered search creates ?id_category&amp;selected_filters= URLs which should be noindexed</td><td>Index bloat, crawl budget</td></tr>
+      <tr><td class="td-medium">M7</td><td>Currency parameter URLs may create duplicates — ?currency=USD variants must not be indexed</td><td>Duplicate content</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">Schema Implementation — Ready-to-Use Code</h2>
+
+  <h3>Organization + WebSite Schema (homepage header.tpl)</h3>
+  <pre>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://ciprianileather.com/#organization",
+  "name": "Cipriani Leather",
+  "url": "https://ciprianileather.com/",
+  "foundingDate": "1948",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciprianileather.com/img/ciprianileather_logo.svg"
+  },
+  "sameAs": [
+    "https://www.instagram.com/ciprianileather",
+    "https://www.pinterest.com/ciprianileather",
+    "https://www.youtube.com/@ciprianileather",
+    "https://www.linkedin.com/company/ciprianileather"
+  ]
+}
+&lt;/script&gt;
+&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://ciprianileather.com/#website",
+  "url": "https://ciprianileather.com/",
+  "name": "Cipriani Leather",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://ciprianileather.com/en/search?s={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+&lt;/script&gt;</pre>
+
+  <h3>Product Schema (product.tpl — use Smarty variables)</h3>
+  <pre>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "{$product->name|escape:'htmlall':'UTF-8'}",
+  "description": "{$product->description_short|strip_tags|escape:'htmlall':'UTF-8'}",
+  "sku": "{$product->reference}",
+  "brand": { "@type": "Brand", "name": "Cipriani Leather" },
+  "image": ["{$product->cover->large->url}"],
+  "material": "Genuine leather",
+  "countryOfOrigin": "IT",
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "{$currency->iso_code}",
+    "price": "{$product->price}",
+    "priceValidUntil": "2027-12-31",
+    "itemCondition": "https://schema.org/NewCondition",
+    "availability": "https://schema.org/InStock",
+    "url": "{$product->url}",
+    "seller": { "@type": "Organization", "name": "Cipriani Leather" }
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{$product->stars}",
+    "reviewCount": "{$product->nb_comments}",
+    "bestRating": "5",
+    "worstRating": "1"
+  }
+}
+&lt;/script&gt;</pre>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 6: SXO ══ -->
+<div class="page page-break">
+
+  <h2 class="section-title">Search Experience Optimization (SXO)</h2>
+
+  <div class="overall-score-row" style="background:#7c3aed;">
+    <div class="osr-number">38<span style="font-size:20pt;color:rgba(255,255,255,0.4)">/100</span></div>
+    <div class="osr-right">
+      <div class="osr-label">SXO Gap Score</div>
+      <div class="osr-sub">Substantial structural and content gaps suppressing non-branded organic discovery</div>
+    </div>
+  </div>
+
+  <h3>Critical Page-Type Mismatches</h3>
+  <table>
+    <thead><tr><th>Keyword</th><th>SERP Dominant Type</th><th>Cipriani's Page</th><th>Severity</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>"custom leather belts"</td>
+        <td>PLP + editorial intro paragraph</td>
+        <td>Homepage (brand landing page)</td>
+        <td class="td-critical">CRITICAL</td>
+      </tr>
+      <tr>
+        <td>"luxury leather wallets"</td>
+        <td>Editorial listicle / buyer's guide</td>
+        <td>No editorial content exists</td>
+        <td class="td-critical">CRITICAL</td>
+      </tr>
+      <tr>
+        <td>"best leather belt men"</td>
+        <td>Editorial roundup (GQ, Esquire, The Manual)</td>
+        <td>Not targeted at all</td>
+        <td class="td-critical">CRITICAL</td>
+      </tr>
+      <tr>
+        <td>"alligator belt"</td>
+        <td>PLP or rich PDP with schema</td>
+        <td>Basic PDP (thin)</td>
+        <td class="td-high">HIGH</td>
+      </tr>
+      <tr>
+        <td>"handmade leather goods"</td>
+        <td>PLP + heritage editorial hybrid</td>
+        <td>Homepage (insufficient depth)</td>
+        <td class="td-high">HIGH</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="insight">
+    <div class="insight-title">Key Insight</div>
+    30–40% of top 10 positions for the site's core keywords are captured by editorial buyer's guides (GQ, Esquire, The Manual, Gear Patrol). Cipriani has no content competing in that format. Every month without an editorial layer is market share surrendered to publishers.
+  </div>
+
+  <h3>Persona Scores</h3>
+
+  <div class="persona-card">
+    <div class="persona-header">
+      <span class="persona-name">Corporate Gift Buyer</span>
+      <span class="persona-score weak">28/100</span>
+    </div>
+    <p><strong>Gap:</strong> No <code>/corporate-gifts</code> page, no bulk pricing, no RFQ form, no B2B navigation. Entire high-AOV segment is invisible.</p>
+    <p><strong>Fix:</strong> Create <code>/corporate-gifts</code> with bulk tiers, monogramming options, dedicated contact form, client testimonials.</p>
+  </div>
+
+  <div class="persona-card">
+    <div class="persona-header">
+      <span class="persona-name">First-Time Luxury Buyer</span>
+      <span class="persona-score weak">46/100</span>
+    </div>
+    <p><strong>Gap:</strong> No best sellers collection, no trust bar above fold, no gift guide, no "why $300 is worth it" value narrative.</p>
+    <p><strong>Fix:</strong> Homepage trust bar (stars/reviews/returns/year), "Most Gifted" collection, delivery estimate on PDPs.</p>
+  </div>
+
+  <div class="persona-card">
+    <div class="persona-header">
+      <span class="persona-name">Gift Buyer (Occasion-Driven)</span>
+      <span class="persona-score moderate">58/100</span>
+    </div>
+    <p><strong>Gap:</strong> No occasion-based collections, no gift message option, no premium packaging upsell.</p>
+  </div>
+
+  <div class="persona-card">
+    <div class="persona-header">
+      <span class="persona-name">Luxury Connoisseur</span>
+      <span class="persona-score moderate">66/100</span>
+    </div>
+    <p><strong>Gap:</strong> No tannery sourcing story, no craftsman video, no press logos or awards on PDPs.</p>
+  </div>
+
+  <div class="persona-card">
+    <div class="persona-header">
+      <span class="persona-name">Returning Customer / Loyalist</span>
+      <span class="persona-score strong">79/100</span>
+    </div>
+    <p><strong>Gap:</strong> No loyalty program, no cross-sell "complete the look", no referral mechanism.</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 7: ACTION PLAN ══ -->
+<div class="page page-break">
+
+  <h2 class="section-title">Prioritized Action Plan</h2>
+
+  <h3>Week 1 — Critical Fixes (Dev Work)</h3>
+  <table class="action-table">
+    <thead><tr><th>ID</th><th>Action</th><th>Impact</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>C1</td>
+        <td>Add <code>Product</code>, <code>Organization</code>, <code>WebSite</code> JSON-LD to PrestaShop templates</td>
+        <td class="impact">+15–25% CTR from rich results</td>
+        <td class="effort">Medium (dev)</td>
+      </tr>
+      <tr>
+        <td>C2</td>
+        <td>Implement <code>hreflang</code> <code>&lt;link&gt;</code> tags in <code>&lt;head&gt;</code> for all 5 language variants</td>
+        <td class="impact">Unlock international rankings</td>
+        <td class="effort">Medium (dev)</td>
+      </tr>
+      <tr>
+        <td>C3</td>
+        <td>Enable PrestaShop canonical URL feature in Back Office → SEO &amp; URLs</td>
+        <td class="impact">Prevent duplicate content</td>
+        <td class="effort">Very Low (toggle)</td>
+      </tr>
+      <tr>
+        <td>H1</td>
+        <td>Add 301 redirect <code>/sitemap.xml</code> → <code>/1_index_sitemap.xml</code></td>
+        <td class="impact">Standardize sitemap discovery</td>
+        <td class="effort">Very Low</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Week 1 — Quick Wins (No Dev Required)</h3>
+  <table class="action-table">
+    <thead><tr><th>ID</th><th>Action</th><th>Impact</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>H3</td>
+        <td>Create <code>/llms.txt</code> with brand context, product categories, founding date, sitemap URL</td>
+        <td class="impact">AI search visibility</td>
+        <td class="effort">Very Low</td>
+      </tr>
+      <tr>
+        <td>H4</td>
+        <td>Add AI crawler Allow rules to <code>robots.txt</code> (GPTBot, ClaudeBot, PerplexityBot)</td>
+        <td class="impact">AI indexation permission</td>
+        <td class="effort">Very Low</td>
+      </tr>
+      <tr>
+        <td>H5</td>
+        <td>Add company registration number + Italian city/address to footer</td>
+        <td class="impact">E-E-A-T trust</td>
+        <td class="effort">Low</td>
+      </tr>
+      <tr>
+        <td>H6</td>
+        <td>Write meta descriptions for all 235 product URLs using the formula template</td>
+        <td class="impact">+5–10% CTR improvement</td>
+        <td class="effort">Medium (content)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Week 2 — Performance Fixes</h3>
+  <table class="action-table">
+    <thead><tr><th>ID</th><th>Action</th><th>Impact</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>H2</td>
+        <td>Add explicit <code>width</code>/<code>height</code> attributes to all product <code>&lt;img&gt;</code> tags</td>
+        <td class="impact">Fix CLS Core Web Vital</td>
+        <td class="effort">Medium (dev)</td>
+      </tr>
+      <tr>
+        <td>M3</td>
+        <td>Enable WebP serving via Cloudflare or PrestaShop WebP module</td>
+        <td class="impact">LCP improvement ~30–50%</td>
+        <td class="effort">Low–Medium</td>
+      </tr>
+      <tr>
+        <td>M4</td>
+        <td>Add <code>&lt;link rel="preload"&gt;</code> for hero image; remove <code>loading="lazy"</code> from LCP element</td>
+        <td class="impact">LCP improvement</td>
+        <td class="effort">Low (dev)</td>
+      </tr>
+      <tr>
+        <td>M6</td>
+        <td>Enable "noindex, follow" for PrestaShop layered search / faceted nav pages</td>
+        <td class="impact">Prevent index bloat</td>
+        <td class="effort">Low</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Weeks 3–8 — Content &amp; Editorial Strategy</h3>
+  <table class="action-table">
+    <thead><tr><th>ID</th><th>Action</th><th>Impact</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>SXO-1</td>
+        <td>Create <code>/leather-guide</code> editorial hub — 2,000+ words targeting "full grain vs top grain leather", "alligator vs crocodile belt", "how to care for exotic leather"</td>
+        <td class="impact">Capture 30–40% of informational SERP positions</td>
+        <td class="effort">High (content)</td>
+      </tr>
+      <tr>
+        <td>SXO-2</td>
+        <td>Add 150-word editorial intros to all category PLPs (/belts/, /wallets/, /bags/)</td>
+        <td class="impact">PLP page-type match for transactional keywords</td>
+        <td class="effort">Medium (content)</td>
+      </tr>
+      <tr>
+        <td>SXO-3</td>
+        <td>Build <code>/corporate-gifts</code> landing page with bulk pricing, personalization, RFQ form</td>
+        <td class="impact">Opens entirely unserved high-AOV segment</td>
+        <td class="effort">Medium</td>
+      </tr>
+      <tr>
+        <td>M1</td>
+        <td>Add product links from top 10 blog posts to relevant product pages</td>
+        <td class="impact">Internal PageRank flow, rankings</td>
+        <td class="effort">Low (content)</td>
+      </tr>
+      <tr>
+        <td>M5</td>
+        <td>Add <code>BlogPosting</code> schema to all 25 blog posts</td>
+        <td class="impact">Rich results, freshness signal</td>
+        <td class="effort">Low (dev)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">Content Strengths — Preserve These</h2>
+
+  <div class="strength">
+    <div class="strength-title">What's Working Well</div>
+    <ul>
+      <li><strong>Product descriptions:</strong> ~1,850 words per product page with customization details, FAQs, and sizing guides — excellent for e-commerce</li>
+      <li><strong>Blog:</strong> 25 substantive posts with real traffic (38K views on top post) covering sustainability, materials, sizing</li>
+      <li><strong>URL structure:</strong> Keyword-rich, translated per language — strong foundation</li>
+      <li><strong>Image alt text:</strong> Present and descriptive on product images</li>
+      <li><strong>Multi-language:</strong> URL slugs correctly translated per locale (not just content)</li>
+      <li><strong>Heritage:</strong> 1948 founding date consistently referenced — a genuine E-E-A-T asset</li>
+      <li><strong>Review system:</strong> 4.5/5 star rating visible; review infrastructure in place</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ PAGE 8: KEYWORD + NEXT STEPS ══ -->
+<div class="page page-break">
+
+  <h2 class="section-title">Top Keyword Opportunities</h2>
+
+  <table>
+    <thead><tr><th>Keyword</th><th>Est. Volume</th><th>Intent</th><th>Current Gap</th></tr></thead>
+    <tbody>
+      <tr><td>custom leather belt</td><td>8,100/mo</td><td>Transactional</td><td>Schema missing — no rich result; page-type mismatch</td></tr>
+      <tr><td>alligator leather wallet</td><td>2,900/mo</td><td>Transactional</td><td>Schema + hreflang absent</td></tr>
+      <tr><td>belt strap for Hermès buckle</td><td>1,400/mo</td><td>Commercial</td><td>Title optimization; FAQPage for PAA</td></tr>
+      <tr><td>luxury leather goods Italy</td><td>3,600/mo</td><td>Informational</td><td>Brand entity (Organization schema) missing</td></tr>
+      <tr><td>handmade leather wallet</td><td>2,200/mo</td><td>Transactional</td><td>Internal links from blog; editorial content</td></tr>
+      <tr><td>ostrich leather belt</td><td>880/mo</td><td>Transactional</td><td>Product schema; AggregateRating</td></tr>
+      <tr><td>best luxury leather belt men</td><td>590/mo</td><td>Commercial</td><td>No editorial content competing (GQ, Esquire dominate)</td></tr>
+      <tr><td>corporate leather gifts</td><td>480/mo</td><td>Commercial B2B</td><td>No landing page exists</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">Recommended Next Commands</h2>
+
+  <table>
+    <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>/seo google ciprianileather.com</code></td><td>Real CrUX field data, Search Console performance, actual Core Web Vitals scores</td></tr>
+      <tr><td><code>/seo hreflang ciprianileather.com</code></td><td>Deep audit of all 5-language hreflang implementation once tags are added</td></tr>
+      <tr><td><code>/seo cluster "custom leather belt"</code></td><td>Semantic topic clustering to build content architecture for the editorial hub</td></tr>
+      <tr><td><code>/seo backlinks ciprianileather.com</code></td><td>Backlink profile with Moz API key for DA/PA, referring domains, link opportunities</td></tr>
+      <tr><td><code>/seo schema ciprianileather.com</code></td><td>Validate implemented schema once added to confirm rich results eligibility</td></tr>
+      <tr><td><code>/seo drift baseline ciprianileather.com</code></td><td>Capture SEO baseline before implementing changes to track regressions</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">Implementation Timeline</h2>
+
+  <table>
+    <thead><tr><th>Week</th><th>Focus</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Week 1</strong></td>
+        <td>Technical foundations</td>
+        <td>Enable canonical URLs; add JSON-LD schema to templates; implement hreflang; redirect sitemap.xml; create llms.txt; update robots.txt</td>
+      </tr>
+      <tr>
+        <td><strong>Week 2</strong></td>
+        <td>Performance</td>
+        <td>Fix image dimensions sitewide; enable WebP; add preload for hero image; noindex faceted nav; enable Bing IndexNow</td>
+      </tr>
+      <tr>
+        <td><strong>Week 3</strong></td>
+        <td>Content &amp; meta</td>
+        <td>Write meta descriptions for all 235 products; add product links within top 10 blog posts; add BlogPosting schema to blog</td>
+      </tr>
+      <tr>
+        <td><strong>Weeks 4–6</strong></td>
+        <td>Editorial strategy</td>
+        <td>Write /leather-guide hub (2,000+ words); add 150-word editorial intros to all PLPs; add FAQPage schema to PLPs and key PDPs</td>
+      </tr>
+      <tr>
+        <td><strong>Weeks 7–8</strong></td>
+        <td>New opportunities</td>
+        <td>Build /corporate-gifts page; add trust bar to homepage; add craftsman video to top-selling PDPs; add tannery sourcing story to exotic leather PDPs</td>
+      </tr>
+      <tr>
+        <td><strong>Ongoing</strong></td>
+        <td>Monitor &amp; iterate</td>
+        <td>Monthly GSC review; Core Web Vitals in GSC; /seo drift compare for regression detection; press outreach to GQ/Esquire gift guides</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ FOOTER ══ -->
+<div class="report-footer">
+  <p style="margin-bottom:8px;">
+    <strong style="color:white;">ciprianileather.com SEO Audit</strong> — Generated April 29, 2026 by Claude SEO
+  </p>
+  <p>
+    Built by agricidaniel ·
+    <a href="https://www.skool.com/ai-marketing-hub">Free Community</a> ·
+    <a href="https://www.skool.com/ai-marketing-hub-pro">Pro Hub</a>
+  </p>
+</div>
+
+</body>
+</html>

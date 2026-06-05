@@ -1,0 +1,4 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["CHECKPOINT-03_06_2026.md", "DOCUMENTAZIONE.md", "AGENTS.md"]
+}
