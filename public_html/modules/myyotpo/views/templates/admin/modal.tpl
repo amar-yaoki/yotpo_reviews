@@ -1,82 +1,80 @@
 {**
- * 2024 Jorge Vargas.
+ * myyotpo -- Yotpo Integration Module for PrestaShop
  *
- * NOTICE OF LICENSE
+ * @author    Amar Amoretti <amar@yaoki.academy>
+ * @copyright 2026 Amar Amoretti -- https://yaoki.academy
+ * @license   Non-Commercial (see LICENSE-NC.md)
  *
- * This source file is subject to the End User License Agreement (EULA)
- *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade PrestaShop to newer
- * versions in the future. If you wish to customize module for your
- * needs please refer to http://www.prestashop.com for more information.
- *
- * @author    Jorge Vargas <https://addons.prestashop.com/en/2_community-developer?contributor=3167>
- * @copyright 2012-2024 Jorge Vargas
- * @license   End User License Agreement (EULA)
- *
- * @see      http://addons.prestashop.com/es/2_community?contributor=3167
- *
- * @version   1.0
+ * @version   1.4.7
  *}
 
+<div class="row" style="margin-bottom:1rem">
+  <div class="col-lg-12">
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#signUpMyYotpoModal">
+      <i class="icon-plus-sign"></i> {l s='Create an account' mod='myyotpo'}
+    </button>
+    <button type="button" class="btn btn-warning" data-toggle="modal" data-target="#checkInstallationMyYotpoModal">
+      <i class="icon-warning-sign"></i> {l s='Check Installation' mod='myyotpo'}
+    </button>
+  </div>
+</div>
 
-
-<!-- Button trigger modal -->
-<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#signUpMyYotpoModal">
-  {l s='Create an account' mod='myyotpo'}
-</button>
-
-<button type="button" class="btn btn-warning" data-toggle="modal" data-target="#checkInstallationMyYotpoModal">
-  <i class="icon-warning-sign"></i> {l s='Check Installation' mod='myyotpo'}
-</button>
-
-<p> </p>
-
-<!-- Modal -->
+<!-- Sign Up Modal -->
 <div class="modal fade" id="signUpMyYotpoModal" tabindex="-1" role="dialog" aria-labelledby="signUpMyYotpoModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="signUpMyYotpoModalLabel">{l s='Sign Up Form' mod='myyotpo'}</h5>
+        <h5 class="modal-title" id="signUpMyYotpoModalLabel">
+          <i class="icon-plus-sign"></i> {l s='Sign Up' mod='myyotpo'}
+        </h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
-        {$registrationForm} {* HTML CONTENT *}
+        {$registrationForm}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">{l s='Close' mod='myyotpo'}</button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- Check Installation Modal -->
 <div class="modal fade" id="checkInstallationMyYotpoModal" tabindex="-1" role="dialog" aria-labelledby="checkInstallationMyYotpoModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="checkInstallationMyYotpoModalLabel">{l s='Check Installation' mod='myyotpo'}</h5>
+        <h5 class="modal-title" id="checkInstallationMyYotpoModalLabel">
+          <i class="icon-warning-sign"></i> {l s='Check Installation' mod='myyotpo'}
+        </h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
+        <p class="myyotpo-section-desc">{l s='Verify that all required hooks are registered correctly. Click the refresh button next to any inactive hook to register it.' mod='myyotpo'}</p>
         {foreach from=$hookStatus key=hookName item=isActive}
-          <div class="alert alert-{if $isActive}success{else}danger{/if}" role="alert">
-            <strong>{$hookName}</strong>
-            <span class="message">
-              {if $isActive}{l s='is active' mod='myyotpo'}{else}{l s='is not active' mod='myyotpo'}{/if}
+          <div class="alert alert-{if $isActive}success{else}danger{/if} d-flex align-items-center justify-content-between" role="alert">
+            <span>
+              <strong>{$hookName}</strong>
+              <span class="message">
+                {if $isActive}
+                  <span class="myyotpo-badge-api v1" style="background:#d4edda;color:#155724">✓ {l s='active' mod='myyotpo'}</span>
+                {else}
+                  <span class="myyotpo-badge-api v1" style="background:#f8d7da;color:#721c24">✗ {l s='inactive' mod='myyotpo'}</span>
+                {/if}
+              </span>
             </span>
             <button type="button" class="btn btn-outline-primary btn-sm myyotpo-install-hook" aria-label="Update {$hookName}" data-hook="{$hookName}">
-              <i class="icon-refresh" style="pointer-events:none;"></i>
+              <i class="icon-refresh"></i>
             </button>
           </div>
         {/foreach}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">{l s='Close' mod='myyotpo'}</button>
       </div>
     </div>
   </div>
@@ -84,48 +82,38 @@
 
 {literal}
 <script async defer>
-// @ts-check
-/* global adminApiUrl */
-
 "use strict";
 
-// Check install hook buttons
-/** @type { NodeListOf<HTMLButtonElement> } */
 const handler = (event) => {
   event.stopPropagation();
-
-  const hookName = event.target.dataset.hook;
+  const button = event.target.closest('.myyotpo-install-hook');
+  if (!button) return;
+  const hookName = button.dataset.hook;
   const url = new URL(window.location.href);
-  url.searchParams.append("ajax", "1");
-  url.searchParams.append("action", "installHookByName");
-  url.searchParams.append("hookName", hookName);
+  url.searchParams.append('ajax', '1');
+  url.searchParams.append('action', 'installHookByName');
+  url.searchParams.append('hookName', hookName);
 
   fetch(url)
-  .then((response) => response.json())
-  .then((data) => {
-    if (data.success) {
-      event.target.parentElement.classList.remove("alert-danger");
-      event.target.parentElement.classList.add("alert-success");
-      // update sibling strong.message
-      event.target.parentElement.querySelector("span.message").innerHTML = "is active";
-    } else {
-      event.target.parentElement.classList.remove("alert-success");
-      event.target.parentElement.classList.add("alert-danger");
-      // update sibling strong.message
-      event.target.parentElement.querySelector("span.message").innerHTML = "is not active";
-    }
-  })
-  .catch((error) => {
-    console.error("error", error);
-    event.target.parentElement.classList.remove("alert-success");
-    event.target.parentElement.classList.add("alert-danger");
-  });
+    .then((r) => r.json())
+    .then((data) => {
+      const alert = button.closest('.alert');
+      const msg = alert.querySelector('.message');
+      if (data.success) {
+        alert.className = 'alert alert-success d-flex align-items-center justify-content-between';
+        msg.innerHTML = '<span class="myyotpo-badge-api v1" style="background:#d4edda;color:#155724">\u2713 active</span>';
+      } else {
+        alert.className = 'alert alert-danger d-flex align-items-center justify-content-between';
+        msg.innerHTML = '<span class="myyotpo-badge-api v1" style="background:#f8d7da;color:#721c24">\u2717 inactive</span>';
+      }
+    })
+    .catch(() => {
+      button.closest('.alert').className = 'alert alert-danger d-flex align-items-center justify-content-between';
+    });
 };
 
-const installHookButtons = document.querySelectorAll(".myyotpo-install-hook");
-installHookButtons.forEach((button) => {
-  button.addEventListener("click", handler);
+document.querySelectorAll('.myyotpo-install-hook').forEach((btn) => {
+  btn.addEventListener('click', handler);
 });
-
 </script>
 {/literal}

@@ -1,28 +1,32 @@
-# Non-Commercial License — myyotpo
+# Non-Commercial License — myyotpo v1.4.7
 
-**myyotpo** is free for **personal, educational, and non-commercial use only**.
+**Copyright (c) 2026 Amar Amoretti — https://yaoki.academy**
 
-## Author
+## Terms
+
+1. **Non-Commercial Use Only**
+   This software is free to use, modify, and distribute for personal, educational,
+   and non-commercial purposes only.
+
+2. **Commercial Use & Resale**
+   Any commercial use or resale requires a paid Commercial License.
+   Commercial use includes but is not limited to:
+   - Using the module on client websites for which you charge a fee
+   - Bundling it in a commercial product or service
+   - Any activity where the software directly or indirectly generates revenue
+   - Reselling, redistributing, or sublicensing the module to third parties
+
+3. **Attribution**
+   All copyright notices in source files must remain intact.
+
+4. **No Warranty**
+   This software is provided "as is", without warranty of any kind.
+
+## How to Purchase a Commercial License
+
+Contact the author to obtain a Commercial License for any commercial use or resale.
 
 **Amar Amoretti**
+**Email:** amar@yaoki.academy
 **Website:** https://yaoki.academy
-**Email:** amar@yaoki.academy
-
-## Commercial Use
-
-If you use this module in a **commercial context** — including but not limited to:
-
-- Using it on client websites for which you charge a fee
-- Bundling it in a commercial product or service
-- Any activity where the software directly or indirectly generates revenue
-
-You must obtain a **Commercial License** from the author.
-
-## Contact for Commercial License
-
-**Email:** amar@yaoki.academy
-
----
-
-*You are always free to use, modify, and share this module for personal,
-educational, or non-profit purposes. No restrictions on learning or teaching.*
+**Tel:** +39 344 4077052

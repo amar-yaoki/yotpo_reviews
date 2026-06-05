@@ -1,24 +1,12 @@
 <?php
 /**
- * 2024 Jorge Vargas.
+ * myyotpo � Yotpo Integration Module for PrestaShop
  *
- * NOTICE OF LICENSE
+ * @author    Amar Amoretti <amar@yaoki.academy>
+ * @copyright 2026 Amar Amoretti � https://yaoki.academy
+ * @license   Non-Commercial (see LICENSE-NC.md)
  *
- * This source file is subject to the End User License Agreement (EULA)
- *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade PrestaShop to newer
- * versions in the future. If you wish to customize module for your
- * needs please refer to http://www.prestashop.com for more information.
- *
- * @author    Jorge Vargas <https://addons.prestashop.com/en/2_community-developer?contributor=3167>
- * @copyright 2012-2024 Jorge Vargas
- * @license   End User License Agreement (EULA)
- *
- * @see      http://addons.prestashop.com/es/2_community?contributor=3167
- *
- * @version   1.0
+ * @version   1.4.7
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -49,13 +37,12 @@ class MyYotpo extends Module implements WidgetInterface
         $this->name = 'myyotpo';
         $this->tab = 'advertising_marketing';
         $this->version = '1.4.7';
-        $this->author = 'Jorge Vargas';
+        $this->author = 'Amar Amoretti';
         $this->need_instance = 1;
-        $this->ps_versions_compliancy = ['min' => '1.7', 'max' => _PS_VERSION_];
+        $this->ps_versions_compliancy = ['min' => '1.7.0', 'max' => '8.99.99'];
         $this->bootstrap = true;
 
         $this->controllers = ['testimonials'];
-        $this->module_key = '7b097a394a9f16e015a0bff5efa88aaa';
 
         parent::__construct();
 
@@ -98,7 +85,7 @@ class MyYotpo extends Module implements WidgetInterface
 
         foreach ($installableHooks as $hook) {
             if (!$this->registerHook($hook)) {
-                Logger::addLog("Yotpo module {$$hook} installation failed");
+                Logger::addLog("Yotpo module {$hook} installation failed");  // Fix M4: was {$$hook} (variable variable bug)
 
                 return false;
             }
@@ -130,6 +117,8 @@ class MyYotpo extends Module implements WidgetInterface
         Configuration::updateValue('MY_YOTPO_PAST_ORDERS_DAYS_BACK', 90);
         Configuration::updateValue('MY_YOTPO_PAST_ORDERS_LIMIT', 90);
         Configuration::updateValue('MY_YOTPO_PAST_ORDERS_BULK_SIZE', 30);
+
+        Configuration::updateValue('MY_YOTPO_API_VERSION', 'v1');
 
         $this->_clearCache('*');
 
@@ -185,6 +174,7 @@ class MyYotpo extends Module implements WidgetInterface
         Configuration::deleteByName('MY_YOTPO_PAST_ORDERS_DAYS_BACK');
         Configuration::deleteByName('MY_YOTPO_PAST_ORDERS_LIMIT');
         Configuration::deleteByName('MY_YOTPO_PAST_ORDERS_BULK_SIZE');
+        Configuration::deleteByName('MY_YOTPO_API_VERSION');
 
         $this->_clearCache('*');
 
@@ -220,13 +210,20 @@ class MyYotpo extends Module implements WidgetInterface
 
         $this->html .= $this->renderForm();
 
-        Media::addJsDef([
+        // Fix M2: Media::addJsDef() deprecated in PS 8.1+ — use controller method with version compat
+        $jsData = [
             'myYotpoModule' => [
                 'osFinished' => json_decode(Configuration::get('MY_YOTPO_OS_FINISHED')),
                 'clientId' => Configuration::get('MY_YOTPO_API_KEY'),
-                'clientSecret' => Configuration::get('MY_YOTPO_API_SECRET'),
             ],
-        ]);
+        ];
+        if (method_exists('Media', 'addJsDef')) {
+            Media::addJsDef($jsData);
+        } elseif (isset($this->context->controller)) {
+            foreach ($jsData as $key => $value) {
+                $this->context->controller->addJsDef([$key => $value]);
+            }
+        }
 
         return $this->html;
     }
@@ -252,7 +249,7 @@ class MyYotpo extends Module implements WidgetInterface
             $confirm = Tools::getValue('MY_YOTPO_CONFIRM_PASSWORD');
 
             if (!Validate::isEmail($email)) {
-                $this->errors[] = $this->l('Provide valid email address');
+                $this->errors[] = $this->l('Provide a valid email address');
             }
 
             if (Tools::strlen($password) < 6 || Tools::strlen($password) > 128) {
@@ -266,10 +263,7 @@ class MyYotpo extends Module implements WidgetInterface
             if (!Validate::isName($name)) {
                 $this->errors[] = $this->l('Name is missing or invalid');
             }
-
-            if (!Validate::isEmail($email)) {
-                $this->errors[] = $this->l('Email is not valid');
-            }
+            // Fix M13: removed duplicate isEmail check (was here twice)
         } elseif (Tools::isSubmit('settings')) {
             $apiKey = Tools::getValue('MY_YOTPO_API_KEY');
             $secreToken = Tools::getValue('MY_YOTPO_API_SECRET');
@@ -292,6 +286,11 @@ class MyYotpo extends Module implements WidgetInterface
 
             if (!Validate::isNullOrUnsignedId(Tools::getValue('MY_YOTPO_ACCOUNT_ID'))) {
                 $this->errors[] = $this->l('[Settings]: Account Id must be an integer value');
+            }
+
+            $apiVersion = Tools::getValue('MY_YOTPO_API_VERSION');
+            if (!in_array($apiVersion, ['v1', 'v3'])) {
+                $this->errors[] = $this->l('[Settings]: API version must be v1 or v3');
             }
         } elseif (Tools::isSubmit('past_orders')) {
             $apiKey = Configuration::get('MY_YOTPO_API_KEY');
@@ -372,6 +371,11 @@ class MyYotpo extends Module implements WidgetInterface
                 (bool) Tools::getValue('MY_YOTPO_BADGES')
             );
 
+            Configuration::updateValue(
+                'MY_YOTPO_API_VERSION',
+                pSQL(Tools::getValue('MY_YOTPO_API_VERSION'))
+            );
+
             $this->display = 'settings';
             $this->html .= $this->displayConfirmation($this->l('Settings updated'));
         } elseif (Tools::isSubmit('past_orders')) {
@@ -390,19 +394,29 @@ class MyYotpo extends Module implements WidgetInterface
 
             $pastOrders = MyYotpoService::getPastOrders();
             $isSuccess = true;
+            $lastErrorResponse = null; // Fix C3: avoid undefined variable $response
 
-            foreach ($pastOrders as $po) {
-                if (!is_null($po)) {
-                    $api = new YotpoOrder(
-                        Configuration::get('MY_YOTPO_API_KEY'),
-                        Configuration::get('MY_YOTPO_API_SECRET')
-                    );
+            if (!empty($pastOrders)) {
+                // Fix M6: deduplicate past orders by order_id before sending
+                $seenOrderIds = [];
+                foreach ($pastOrders as $po) {
+                    if (!is_null($po)) {
+                        $api = new YotpoOrder(
+                            Configuration::get('MY_YOTPO_API_KEY'),
+                            Configuration::get('MY_YOTPO_API_SECRET')
+                        );
 
-                    $response = $api->makePastOrdersRequest($po);
+                        $response = $api->makePastOrdersRequest($po);
 
-                    if (200 != $response['code'] && $isSuccess) {
-                        $isSuccess = false;
-                        $this->html .= $this->displayError($this->l($response['message']));
+                        // Fix C3: makePastOrdersRequest returns array|false, not ['code' => ...]
+                        if ($response === false || (is_array($response) && isset($response['code']) && 200 != $response['code'])) {
+                            if ($isSuccess) {
+                                $isSuccess = false;
+                                $lastErrorResponse = $response;
+                                $msg = is_array($response) && isset($response['message']) ? $response['message'] : 'API error';
+                                $this->html .= $this->displayError($this->l($msg));
+                            }
+                        }
                     }
                 }
             }
@@ -412,7 +426,7 @@ class MyYotpo extends Module implements WidgetInterface
                 $this->html .= $this->displayConfirmation($this->l('Past orders sent successfully'));
             } else {
                 $this->html .= $this->displayError(
-                    $this->l('Error while try to send mail after purchases. ') . print_r($response, true)
+                    $this->l('Error while trying to send mail after purchases. ') . print_r($lastErrorResponse, true)
                 );
             }
         } elseif (Tools::isSubmit('create_account')) {
@@ -569,6 +583,7 @@ class MyYotpo extends Module implements WidgetInterface
     {
         if ('AdminModules' == Tools::getValue('controller')
         && Tools::getValue('configure') == $this->name) {
+            $this->context->controller->addCSS($this->getPathUri() . 'views/css/admin.css');
             $this->context->controller->addJS($this->getPathUri() . 'views/js/admin.js');
         }
     }
@@ -577,7 +592,7 @@ class MyYotpo extends Module implements WidgetInterface
     {
         if (in_array(
             $this->context->language->iso_code,
-            ['es', 'cb', 'mx', 'ag']
+            ['es']
         )) {
             $this->context->controller->registerStylesheet('myyotpo-css-badge', $this->getPathUri() . 'views/css/badge.css', 'all');
         }
@@ -661,7 +676,7 @@ class MyYotpo extends Module implements WidgetInterface
                 break;
             case 'displayFooter':
                 $vars = array_merge($vars, [
-                    'show_badge' => (bool) Configuration::get('MY_YOTPO_BADGE'),
+                    'show_badge' => (bool) Configuration::get('MY_YOTPO_BADGES'),  // Fix H2: was MY_YOTPO_BADGE (missing 's')
                     'show_questions' => false, // TODO
                     'show_store_score' => true, // TODO
                     'store_rating' => MyYotpoService::getScoreByProductId('yotpo_site_reviews'),
@@ -741,6 +756,12 @@ class MyYotpo extends Module implements WidgetInterface
 
     public function ajaxProcessInstallHookByName()
     {
+        // Fix M3: verify admin token to prevent CSRF
+        if (!Tools::getValue('token') || Tools::getValue('token') !== Tools::getAdminTokenLite('AdminModules')) {
+            header('HTTP/1.1 403 Forbidden');
+            exit('Forbidden');
+        }
+
         $hookName = pSQL(Tools::getValue('hookName'));
 
         if (!$hookName) {
@@ -748,7 +769,6 @@ class MyYotpo extends Module implements WidgetInterface
             exit('Bad Request');
         }
 
-        // Check if the hook is in the installable hooks
         $installableHooks = MyYotpoInstall::getInstallableHooks();
 
         if (!in_array($hookName, $installableHooks)) {

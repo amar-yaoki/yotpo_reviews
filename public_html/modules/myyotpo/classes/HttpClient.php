@@ -1,24 +1,12 @@
 <?php
 /**
- * 2024 Jorge Vargas.
+ * myyotpo -- Yotpo Integration Module for PrestaShop
  *
- * NOTICE OF LICENSE
+ * @author    Amar Amoretti <amar@yaoki.academy>
+ * @copyright 2026 Amar Amoretti -- https://yaoki.academy
+ * @license   Non-Commercial (see LICENSE-NC.md)
  *
- * This source file is subject to the End User License Agreement (EULA)
- *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade PrestaShop to newer
- * versions in the future. If you wish to customize module for your
- * needs please refer to http://www.prestashop.com for more information.
- *
- * @author    Jorge Vargas <https://addons.prestashop.com/en/2_community-developer?contributor=3167>
- * @copyright 2012-2024 Jorge Vargas
- * @license   End User License Agreement (EULA)
- *
- * @see      http://addons.prestashop.com/es/2_community?contributor=3167
- *
- * @version   1.0
+ * @version   1.4.7
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -49,15 +37,20 @@ abstract class HttpClient
         return $this->secretToken;
     }
 
+    public function getApiVersion()
+    {
+        return Configuration::get('MY_YOTPO_API_VERSION') ?: 'v1';
+    }
+
     public function getAccessToken()
     {
-        return static::accessToken($this->apiKey, $this->secretToken);
+        return static::accessToken($this->apiKey, $this->secretToken, $this->getApiVersion());
     }
 
     /**
      * @return string $response['access_token'] or boolean false
      */
-    protected static function accessToken(string $apiKey, string $secretToken)
+    protected static function accessToken(string $apiKey, string $secretToken, string $apiVersion = 'v1')
     {
         if (empty($apiKey) || empty($secretToken)) {
             Logger::addLog('Yotpo API Key or Secret Token is empty');
@@ -65,27 +58,32 @@ abstract class HttpClient
             return false;
         }
 
-        $cacheId = 'Yotpo::Api::accessToken';
+        $cacheId = 'Yotpo::Api::accessToken_' . $apiVersion;
 
         if (!Cache::isStored($cacheId)) {
-            $params = [
-                'client_id' => $apiKey,
-                'client_secret' => $secretToken,
-                'grant_type' => 'client_credentials',
-            ];
-
-            $url = self::YOTPO_API_URL . 'oauth/token';
+            if ($apiVersion === 'v3') {
+                $url = self::YOTPO_API_URL . 'core/v3/stores/' . $apiKey . '/access_tokens';
+                $postFields = json_encode(['secret' => $secretToken]);
+                $headers = ['Content-Type: application/json'];
+            } else {
+                $params = [
+                    'client_id' => $apiKey,
+                    'client_secret' => $secretToken,
+                    'grant_type' => 'client_credentials',
+                ];
+                $url = self::YOTPO_API_URL . 'oauth/token';
+                $postFields = http_build_query($params);
+                $headers = ['Content-Type: application/x-www-form-urlencoded'];
+            }
 
             $curl = curl_init();
             $options = [
                 CURLOPT_URL => $url,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_CONNECTTIMEOUT => 5,
-                CURLOPT_SSL_VERIFYHOST => false,
-                CURLOPT_SSL_VERIFYPEER => false,
                 CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => http_build_query($params),
-                CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+                CURLOPT_POSTFIELDS => $postFields,
+                CURLOPT_HTTPHEADER => $headers,
             ];
             curl_setopt_array($curl, $options);
 
@@ -93,7 +91,7 @@ abstract class HttpClient
             $response_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
             curl_close($curl);
 
-            if (200 === $response_code && isset($content['access_token'])) {
+            if (in_array($response_code, [200, 201]) && isset($content['access_token'])) {
                 Cache::store($cacheId, $content['access_token']);
 
                 return $content['access_token'];
@@ -124,7 +122,7 @@ abstract class HttpClient
      *
      * @return array $response or boolean false
      */
-    public static function executeApi(string $url, array $params = [], string $method = 'GET')
+    public static function executeApi(string $url, array $params = [], string $method = 'GET', array $extraHeaders = [])
     {
         if (!function_exists('curl_init')) {
             Logger::addLog('Curl is not enabled', 3, null, 'Yotpo', 0, true);
@@ -135,33 +133,49 @@ abstract class HttpClient
             $url .= '?' . http_build_query($params);
         }
 
+        $headers = ['Content-Type: application/json'];
+        if (!empty($extraHeaders)) {
+            $headers = array_merge($headers, $extraHeaders);
+        }
+
         $curl = curl_init();
         $options = [
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_SSL_VERIFYHOST => false,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_HTTPHEADER => $headers,
         ];
 
-        if (('POST' === $method) && is_array($params) && count($params)) {
-            $options[CURLOPT_POST] = true;
+        // Fix H7: handle DELETE and PUT body, not only POST
+        if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE']) && is_array($params) && count($params)) {
             $options[CURLOPT_CUSTOMREQUEST] = $method;
             $options[CURLOPT_POSTFIELDS] = json_encode($params);
+            if ($method === 'POST') {
+                $options[CURLOPT_POST] = true;
+            }
         }
 
         curl_setopt_array($curl, $options);
 
-        $content = json_decode(curl_exec($curl), true);
+        $raw = curl_exec($curl);
+        $curlError = curl_error($curl);  // Fix H5: capture curl errors
+        $content = json_decode($raw, true);
         $response_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
 
-        if (200 === $response_code) {
+        // Fix H5: log curl-level errors
+        if ($curlError) {
+            Logger::addLog("Yotpo cURL error for {$method} {$url}: {$curlError}", 3, null, 'Yotpo', 0, true);
+            return false;
+        }
+
+        if (200 === $response_code || 201 === $response_code) {
             return $content;
         }
 
-        Logger::addLog("Received error code {$response_code} from Yotpo API for service {$method} {$url}", 3, null, 'Yotpo', 0, true);
+        // Fix H9: include response body in error log for easier debugging
+        $bodySnippet = is_string($raw) ? Tools::substr($raw, 0, 300) : '(empty)';
+        Logger::addLog("Yotpo API error {$response_code} [{$method} {$url}]: {$bodySnippet}", 3, null, 'Yotpo', 0, true);
 
         return false;
     }

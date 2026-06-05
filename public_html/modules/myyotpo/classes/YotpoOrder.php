@@ -7,6 +7,21 @@ class YotpoOrder extends HttpClient
 {
     public function makeMapRequest(array $params = [])
     {
+        if ($this->getApiVersion() === 'v3') {
+            $url = self::YOTPO_API_URL . 'core/v3/stores/' . $this->getApiKey() . '/orders';
+            $token = $this->getAccessToken();
+
+            $params['platform'] = 'prestashop';
+
+            $response = static::executeApi($url, $params, 'POST', ['Authorization: Bearer ' . $token]);
+
+            if (is_array($response)) {
+                return ['code' => 200, 'response' => $response];
+            }
+
+            return ['code' => 400, 'message' => 'Purchase request failed'];
+        }
+
         $url = $this->getPurchasesUrl();
 
         $params['utoken'] = $this->getAccessToken();
@@ -23,21 +38,28 @@ class YotpoOrder extends HttpClient
 
     public function makePastOrdersRequest($params)
     {
-        if (!count($params)) {
+        if (empty($params)) {
             return false;
         }
 
-        $url = $this->getPurchasesUrl() . '/mass_create';
+        $params['platform'] = 'prestashop';
 
-        $params['utoken'] = $this->getAccessToken();
-
-        $response = static::executeApi($url, $params, 'POST');
-
-        if (is_array($response)) {
-            return $response;
+        // Fix H7: route to v3 endpoint when API version is v3
+        if ($this->getApiVersion() === 'v3') {
+            $url = self::YOTPO_API_URL . 'core/v3/stores/' . $this->getApiKey() . '/orders/mass_create';
+            $token = $this->getAccessToken();
+            $response = static::executeApi($url, $params, 'POST', ['Authorization: Bearer ' . $token]);
+        } else {
+            $url = $this->getPurchasesUrl() . '/mass_create';
+            $params['utoken'] = $this->getAccessToken();
+            $response = static::executeApi($url, $params, 'POST');
         }
 
-        return false;
+        if (is_array($response)) {
+            return ['code' => 200, 'response' => $response];
+        }
+
+        return ['code' => 400, 'message' => 'Past orders request failed'];
     }
 
     public function getListOfOrders(array $params = [])

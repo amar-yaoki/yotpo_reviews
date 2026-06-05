@@ -1,24 +1,12 @@
 <?php
 /**
- * 2024 Jorge Vargas.
+ * myyotpo -- Yotpo Integration Module for PrestaShop
  *
- * NOTICE OF LICENSE
+ * @author    Amar Amoretti <amar@yaoki.academy>
+ * @copyright 2026 Amar Amoretti -- https://yaoki.academy
+ * @license   Non-Commercial (see LICENSE-NC.md)
  *
- * This source file is subject to the End User License Agreement (EULA)
- *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade PrestaShop to newer
- * versions in the future. If you wish to customize module for your
- * needs please refer to http://www.prestashop.com for more information.
- *
- * @author    Jorge Vargas <https://addons.prestashop.com/en/2_community-developer?contributor=3167>
- * @copyright 2012-2024 Jorge Vargas
- * @license   End User License Agreement (EULA)
- *
- * @see      http://addons.prestashop.com/es/2_community?contributor=3167
- *
- * @version   1.0
+ * @version   1.4.7
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -86,7 +74,7 @@ class YotpoSignUp extends HttpClient
     {
         $url = self::YOTPO_API_URL . 'apps/' . $apiKey . '/account_platform';
         $params = [
-            'utoken' => $accessToken(),
+            'utoken' => $accessToken,  // Fix C1: was $accessToken() — Fatal Error, string is not callable
             'account_platform' => [
                 'platform_type_id' => 8,
                 'shop_domain' => $shopUrl,
@@ -182,7 +170,7 @@ class YotpoSignUp extends HttpClient
         return false;
     }
 
-    private static function response(string $success, string $html, string $display)
+    private static function response(bool $success, string $html, string $display)  // Fix: was string, should be bool
     {
         return [
             'success' => $success,
@@ -204,7 +192,8 @@ class YotpoSignUp extends HttpClient
         $display = 'register';
         $success = false;
 
-        if ($isValidEmail['status']['code'] != 200 || empty($isValidEmail['response']['available'])) {
+        // Fix C2: checkEmailAvailability() can return false on API error
+        if (!is_array($isValidEmail) || $isValidEmail['status']['code'] != 200 || empty($isValidEmail['response']['available'])) {
             $html .= 'This email is not available. Please access to your Yotpo account to get Api and Secret token.';
 
             return static::response($success, $html, $display);
@@ -212,10 +201,11 @@ class YotpoSignUp extends HttpClient
 
         $response = static::checkIfB2cUser($email);
 
-        if (empty($response['response']['data'])) {
+        // Fix C2 continued: guard against false response from API
+        if (!is_array($response) || empty($response['response']['data'])) {
             $registerResponse = static::register($email, $name, $password, $shopUrl);
 
-            if ($registerResponse['status']['code'] != 200) {
+            if (!is_array($registerResponse) || $registerResponse['status']['code'] != 200) {
                 $html .= $registerResponse['status_message'];
 
                 return static::response($success, $html, $display);

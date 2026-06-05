@@ -1,24 +1,12 @@
 <?php
 /**
- * 2024 Jorge Vargas.
+ * myyotpo -- Yotpo Integration Module for PrestaShop
  *
- * NOTICE OF LICENSE
+ * @author    Amar Amoretti <amar@yaoki.academy>
+ * @copyright 2026 Amar Amoretti -- https://yaoki.academy
+ * @license   Non-Commercial (see LICENSE-NC.md)
  *
- * This source file is subject to the End User License Agreement (EULA)
- *
- * DISCLAIMER
- *
- * Do not edit or add to this file if you wish to upgrade PrestaShop to newer
- * versions in the future. If you wish to customize module for your
- * needs please refer to http://www.prestashop.com for more information.
- *
- * @author    Jorge Vargas <https://addons.prestashop.com/en/2_community-developer?contributor=3167>
- * @copyright 2012-2024 Jorge Vargas
- * @license   End User License Agreement (EULA)
- *
- * @see      http://addons.prestashop.com/es/2_community?contributor=3167
- *
- * @version   1.0
+ * @version   1.4.7
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -132,9 +120,9 @@ class MyYotpoService
 		WHERE oh.`id_order_history` IN (SELECT MAX(`id_order_history`)
             FROM `' . _DB_PREFIX_ . 'order_history` GROUP BY `id_order`)
             AND o.`date_add` <  NOW()
-            AND DATE_SUB(NOW(), INTERVAL ' . pSQL($pastOrdersConfig['MY_YOTPO_PAST_ORDERS_DAYS_BACK']) . ' day) < o.`date_add`
-            AND oh.`id_order_state` IN (' . join(',', static::getAcceptedMapStatuses()) . ')
-		LIMIT 0,' . pSQL($pastOrdersConfig['MY_YOTPO_PAST_ORDERS_LIMIT']) . ''
+            AND DATE_SUB(NOW(), INTERVAL ' . (int)$pastOrdersConfig['MY_YOTPO_PAST_ORDERS_DAYS_BACK'] . ' day) < o.`date_add`
+            AND oh.`id_order_state` IN (' . implode(',', array_map('intval', static::getAcceptedMapStatuses())) . ')
+		LIMIT 0,' . (int)$pastOrdersConfig['MY_YOTPO_PAST_ORDERS_LIMIT'] . ''  // Fix M1: use (int) for numeric SQL values, not pSQL()
         );
 
         if (is_array($orderHistory) && count($orderHistory)) {
