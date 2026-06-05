@@ -39,7 +39,7 @@ Supports Yotpo API **v1 (Legacy)** and **v3 (Core API)**, selectable from the mo
 
 ## Installation
 
-1. Copy the `myyotpo/` folder to `/modules/` on your PrestaShop installation
+1. Copy the `myyotpo/` folder to `/modules/` on your PrestaShop installation via FTP
 2. Go to **Back Office → Modules → Module Manager**
 3. Search for **My Yotpo** and click **Install**
 4. Enter your **API Key** and **API Secret** from your [Yotpo account](https://settings.yotpo.com/#/general_settings)
