@@ -218,6 +218,7 @@ class _AdminPageState extends State<AdminPage> {
       await _db.saveSettings(updated);
       if (pass.isNotEmpty) {
         if (!AdminAuthService.isPasswordStrong(pass)) {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Password: min 8 caratteri e almeno un numero')),
           );
@@ -301,7 +302,6 @@ class _AdminPageState extends State<AdminPage> {
           padding: const EdgeInsets.all(32),
           child: StatefulBuilder(
             builder: (context, setLocal) {
-              String? error;
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -462,7 +462,7 @@ class _AdminPageState extends State<AdminPage> {
             style: TextStyle(color: Color(0xFFf47D39), fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
-          value: _selected?.id,
+          initialValue: _selected?.id,
           dropdownColor: const Color(0xFF1E1E1E),
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
@@ -597,7 +597,7 @@ class _AdminPageState extends State<AdminPage> {
         const Text('Font', style: TextStyle(color: Color(0xFFf47D39), fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: _font,
+          initialValue: _font,
           dropdownColor: const Color(0xFF1E1E1E),
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
