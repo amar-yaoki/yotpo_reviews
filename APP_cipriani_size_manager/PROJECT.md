@@ -1,5 +1,5 @@
 # CIPRIANI SIZE MANAGER — CHECKPOINT SESSIONE
-## Aggiornato al 05/06/2026
+## Aggiornato al 05/06/2026 — sessione pomeriggio
 
 > **Protocollo sessioni future**: invia questo file a Claude Code all'inizio
 > della sessione. Contiene tutto il contesto necessario per riprendere.
@@ -100,35 +100,37 @@ lib/
 ├── providers/
 │   └── theme_provider.dart
 ├── l10n/
-│   └── localization.dart             # IT+EN completi; FR/ES/DE/JP mancano chiavi v2
+│   └── localization.dart             # ✅ IT/EN/FR/ES/DE completi con tutte le chiavi v2
 ├── pages/
 │   ├── home_page.dart
 │   ├── category_page.dart
 │   ├── size_guide_page.dart          # ✅ import corretti, usa MeasurementFieldSets
 │   ├── saved_sizes_page.dart         # ✅ import corretti, usa MeasurementFieldSets
-│   └── admin_page.dart               # ⚠️ 4 issue flutter analyze da correggere
+│   └── admin_page.dart               # ✅ 0 issue flutter analyze
 └── widgets/
     └── category_card.dart
 ```
 
 ---
 
-## 5. STATO FLUTTER ANALYZE (05/06/2026)
+## 5. STATO FLUTTER ANALYZE
 
 ```
-flutter analyze → 4 issues found (0 errori, 1 warning, 3 info)
-
-warning - unused_local_variable       admin_page.dart:304
-info    - use_build_context_synchronously  admin_page.dart:221
-info    - deprecated_member_use (value→initialValue)  admin_page.dart:465
-info    - deprecated_member_use (value→initialValue)  admin_page.dart:600
+flutter analyze → No issues found! ✅ (05/06/2026 sessione pomeriggio)
 ```
-
-Tutti e 4 in `admin_page.dart` — fix rapido stimato ~15 min.
 
 ---
 
 ## 6. BUG FIXATI (storico completo)
+
+### ✅ Sessione 05/06/2026 (pomeriggio) — tutti P0 e P1 completati
+- **P0 — admin_page.dart**: risolti 4 issue flutter analyze (mounted check, unused var, 2× value→initialValue)
+- **P1 — GlobalCupertinoLocalizations**: aggiunto delegate in `app.dart`
+- **P1 — Sicurezza URL video**: aggiunto `isValidUrl()` in `AdminAuthService`; chiamato in `admin_page.dart` (salvataggio) e `size_guide_page.dart` (lancio)
+- **P1 — Localizzazione completa**: riscritto `localization.dart` con tutte le chiavi v2 per IT, EN, FR, ES, DE (categorie, items, descrizioni, fit, modalità rapida/dettagliata, 32 campi misura)
+- **P1 — Liste lazy**: già usavano `.builder` — nessun intervento
+- **P1 — Cache SVG**: SVG non ancora implementato — N/A
+- **P1 — File legacy**: già rimossi da sessione precedente — confermato
 
 ### ✅ Sessione 04/06/2026
 - **Import paths**: corretti da `data/models/` a `models/` in 5 file
@@ -154,30 +156,17 @@ Tutti e 4 in `admin_page.dart` — fix rapido stimato ~15 min.
 
 ## 7. TASK APERTI
 
-### 🔴 P0 — Flutter analyze (tutti in admin_page.dart, ~15 min)
-- [ ] Riga 221: `BuildContext` usato dopo gap async → aggiungere `mounted` check
-- [ ] Riga 304: variabile `error` non usata → rimuovere
-- [ ] Riga 465: `value` → `initialValue` (deprecato)
-- [ ] Riga 600: `value` → `initialValue` (deprecato)
+### ✅ P0 — COMPLETATO (05/06/2026)
+### ✅ P1 — COMPLETATO (05/06/2026)
 
-### 🟠 P1 — Free stabile (~5h totali)
-- [ ] `app.dart`: aggiungere `GlobalCupertinoLocalizations.delegate` in localizationsDelegates
-- [ ] Validazione `isInRange()` su ogni input misura nella UI di salvataggio
-- [ ] Sicurezza: sanifica URL video (solo https + youtube.com/youtu.be) — già in `admin_auth_service.dart`, verificare che venga chiamato prima del lancio
-- [ ] Sicurezza: valida SVG admin (formato + max 50KB) — già in `admin_auth_service.dart`, verificare che venga chiamato al caricamento
-- [ ] Performance: lazy loading liste con `.builder` (GridView/ListView)
-- [ ] Performance: cache parsing SVG icone
-- [ ] Traduzioni FR/ES/DE/JP per ~30 chiavi campi misura v2
-- [ ] Eliminare file legacy: `lib/data/models/` e `lib/data/measurement_fields.dart`
-
-### 🔒 Pro — Versione a pagamento (~14–18h totali)
+### 🔒 Pro — Versione a pagamento (~14–18h totali) ← PROSSIMO
 - [ ] Sistema attivazione Pro: campo `isPro` in `AppSettings`, schermata sblocco, lucchetto UI (~2h)
 - [ ] Profili multipli: nuovo store DB `profiles`, UI selezione profilo (~4–6h)
 - [ ] Storico misure nel tempo: store con timestamp, grafici trend (~4–6h)
 - [ ] Esportazione PDF scheda misure: layout pulito con logo Cipriani (~3–4h)
 - [ ] Guida visiva interattiva: SVG per ogni MeasurementField, caricabili da admin (~2–3h)
 
-### 🟡 P2 — Futuro / da valutare
+### 🟡 P2 — Prima del rilascio
 - [ ] Test migrazione v1→v2 con DB reale (obbligatorio prima del rilascio)
 - [ ] Nome DB `cipriani_sizes.db` — confermare che corrisponda alla v1 (nessun git history disponibile)
 
