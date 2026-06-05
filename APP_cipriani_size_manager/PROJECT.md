@@ -1,5 +1,5 @@
 # CIPRIANI SIZE MANAGER — CHECKPOINT SESSIONE
-## Aggiornato al 04/06/2026
+## Aggiornato al 05/06/2026
 
 > **Protocollo sessioni future**: invia questo file a Claude Code all'inizio
 > della sessione. Contiene tutto il contesto necessario per riprendere.
@@ -10,7 +10,7 @@
 
 App Flutter **100% offline** per la gestione personale delle taglie di abbigliamento.
 Brand: **Cipriani Leather** (pelletteria/sartoria di lusso).
-Distribuzione: gratuita, nessun backend, nessuna rete, DB locale sul dispositivo.
+Distribuzione: gratuita (Free) + versione Pro a pagamento (attivazione in-app).
 Piattaforme target: **Android + iOS** (iOS richiede Mac con Xcode).
 Stato: **sviluppo attivo — nessun utente reale con dati salvati**.
 
@@ -22,7 +22,29 @@ Stato: **sviluppo attivo — nessun utente reale con dati salvati**.
 
 ---
 
-## 2. AMBIENTE DI SVILUPPO (Windows)
+## 2. STRATEGIA FREE vs PRO
+
+| Funzione | Free | Pro |
+|----------|------|-----|
+| Taglie salvate per capo | ✅ | ✅ |
+| Misure dettagliate | ✅ | ✅ |
+| 1 profilo (io) | ✅ | ✅ |
+| Guida video e descrizioni admin | ✅ | ✅ |
+| Profili multipli (moglie, regalo…) | ❌ | ✅ |
+| Storico misure nel tempo | ❌ | ✅ |
+| Esportazione PDF scheda misure | ❌ | ✅ |
+| Guida visiva interattiva (SVG per misura) | ❌ | ✅ |
+
+**Meccanismo sblocco Pro:** acquisto in-app una tantum (no abbonamento) —
+coerente con brand di lusso. Alternativa: codice attivazione da dare ai clienti Cipriani.
+
+**Guida visiva interattiva:** l'admin carica SVG illustrativi per ogni singola misura
+(es. dove mettere il metro per "collo", "spalle", ecc.) dalla pagina admin — stessa
+logica delle icone categorie già implementata.
+
+---
+
+## 3. AMBIENTE DI SVILUPPO (Windows)
 
 | Tool | Percorso / Note |
 |---|---|
@@ -37,142 +59,127 @@ Stato: **sviluppo attivo — nessun utente reale con dati salvati**.
 - Non chiudere mai l'emulatore tra una sessione e l'altra — ci vuole molto a riavviarlo
 - Prima compilazione lenta (~45s), le successive ~20s
 - Test iOS: non possibile su Windows — l'amico testa su iPhone fisico
+- Su nuovo PC: eseguire `flutter pub get` prima di `flutter analyze`
 
 ---
 
-## 3. STRUTTURA FILE
+## 4. STRUTTURA FILE
 
 ```
 lib/
 ├── main.dart
 ├── app.dart                          # ✅ BUG FIXATO: navigatorKey per Admin button
-├── models/
+├── models/                           # ← UNICA fonte di verità per i modelli
 │   ├── category.dart
 │   ├── size_type.dart
 │   ├── saved_size.dart               # ⚠️ NON CANCELLARE — serve per migrazione v1→v2
-│   ├── saved_item.dart               # NUOVO v2
-│   ├── measurement.dart              # NUOVO v2
-│   ├── measurement_field.dart        # NUOVO v2
+│   ├── saved_item.dart               # v2 — contiene anche enum Fit
+│   ├── measurement.dart              # v2
+│   ├── measurement_field.dart        # v2 — contiene MeasurementFieldSets + validate()
 │   ├── admin_config.dart
-│   └── app_settings.dart            # ⚠️ adminPass ancora presente ma non usato per auth
+│   └── app_settings.dart            # ⚠️ adminPass presente ma NON usata per auth
 ├── database/
-│   ├── database_helper.dart          # ✅ CORRETTO — import paths, DB name, migrazione atomica
+│   ├── database_helper.dart          # ✅ import corretti, DB name, migrazione atomica
 │   └── seed_data.dart
+├── data/
+│   ├── size_conversions.dart         # ✅ bug cinture corretto, range estesi
+│   ├── measurement_fields.dart       # ⚠️ FILE LEGACY — non usato, da eliminare
+│   ├── datasources/
+│   │   └── size_datasource.dart      # ✅ import corretti → lib/models/
+│   ├── models/                       # ⚠️ CARTELLA LEGACY — non usata, da eliminare
+│   │   ├── measurement.dart
+│   │   ├── measurement_field.dart
+│   │   └── saved_item.dart
+│   └── repositories/
+│       └── size_repository_impl.dart # ✅ import corretti → lib/models/
+├── domain/
+│   └── repositories/
+│       └── size_repository.dart      # ✅ import corretti → lib/models/
 ├── services/
-│   └── admin_auth_service.dart       # ✅ BUG FIXATO: rimosso fallback cipriani2024
+│   └── admin_auth_service.dart       # ✅ rimosso fallback cipriani2024
 ├── providers/
 │   └── theme_provider.dart
 ├── l10n/
-│   └── localization.dart
+│   └── localization.dart             # IT+EN completi; FR/ES/DE/JP mancano chiavi v2
 ├── pages/
 │   ├── home_page.dart
 │   ├── category_page.dart
-│   ├── size_guide_page.dart
-│   ├── saved_sizes_page.dart
-│   └── admin_page.dart               # ✅ BUG FIXATO: schermata primo accesso + password min 8 chars
+│   ├── size_guide_page.dart          # ✅ import corretti, usa MeasurementFieldSets
+│   ├── saved_sizes_page.dart         # ✅ import corretti, usa MeasurementFieldSets
+│   └── admin_page.dart               # ⚠️ 4 issue flutter analyze da correggere
 └── widgets/
     └── category_card.dart
 ```
 
 ---
 
-## 4. BUG FIXATI IN QUESTA SESSIONE
+## 5. STATO FLUTTER ANALYZE (05/06/2026)
 
-### ✅ 4.1 Admin button non rispondeva
-**File:** `lib/app.dart`
-**Causa:** `Navigator.push(context, ...)` usava il context di `_SizeManagerAppState`
-che è sopra il `MaterialApp` nell'albero — il Navigator non era raggiungibile.
-**Fix:** aggiunto `GlobalKey<NavigatorState> _navigatorKey` e usato
-`_navigatorKey.currentState?.push(...)`.
+```
+flutter analyze → 4 issues found (0 errori, 1 warning, 3 info)
 
-### ✅ 4.2 Password default hardcoded `cipriani2024`
-**File:** `lib/services/admin_auth_service.dart`
-**Causa:** fallback `if (hash == null) return pw == 'cipriani2024'`
-**Fix:** rimosso fallback — se nessuna password è impostata, accesso negato.
-Aggiunto metodo `isPasswordStrong()` (min 8 chars + almeno un numero).
+warning - unused_local_variable       admin_page.dart:304
+info    - use_build_context_synchronously  admin_page.dart:221
+info    - deprecated_member_use (value→initialValue)  admin_page.dart:465
+info    - deprecated_member_use (value→initialValue)  admin_page.dart:600
+```
 
-### ✅ 4.3 Nessuna schermata primo accesso
-**File:** `lib/pages/admin_page.dart`
-**Fix:** aggiunta schermata `_buildFirstAccessSetup()` mostrata quando
-`AdminAuthService.hasPassword()` restituisce false. Forza creazione
-password forte prima di accedere all'admin.
-
-### ✅ 4.4 Minimo password troppo basso
-**File:** `lib/pages/admin_page.dart`
-**Fix:** da 4 a 8 caratteri + almeno un numero. Validazione tramite
-`AdminAuthService.isPasswordStrong()` sia nel primo accesso che nel cambio password.
+Tutti e 4 in `admin_page.dart` — fix rapido stimato ~15 min.
 
 ---
 
-## 5. BUG CORRETTI IN SESSIONI PRECEDENTI
+## 6. BUG FIXATI (storico completo)
 
-### ✅ 5.1 Import paths sbagliati in database_helper.dart
-Corretti da `'../data/models/'` a `'../models/'`
+### ✅ Sessione 04/06/2026
+- **Import paths**: corretti da `data/models/` a `models/` in 5 file
+- **Doppia definizione modelli**: eliminata — `lib/models/` è ora l'unica fonte
+- **enum Fit**: aggiunto a `saved_item.dart` (era `String fit`)
+- **validate() + validationError()**: aggiunti a `MeasurementField`
+- **getter `all`**: aggiunto a `MeasurementFieldSets`
+- **4 labelKey sbagliati**: `field_neck`→`field_neck_circ`, `field_drop_length`→`field_earring_drop`, `field_head`→`field_head_circ`, `field_palm`→`field_palm_circ`
+- **field_pants_waist**: aggiunta a localizzazione IT + EN
+- **Bug cinture**: colonne GB/US ora mostrano lunghezza/2.54 (non girovita) per righe 75–105
+- **Tabelle conversione**: cinture 75–150, camicie con 40, pantaloni 38–66, giacche 42–66, scarpe 34–48, anelli 6–30, lettere XXS–5XL
 
-### ✅ 5.2 Nome file DB con suffisso _v2
-Corretto da `cipriani_sizes_v2.db` a `cipriani_sizes.db`
-
-### ✅ 5.3 deleteItem non cancellava le misure
-Fix: transazione che cancella prima le misure poi il capo
-
-### ✅ 5.4 Migrazione non atomica
-Fix: tutta la migrazione in `db.transaction()` con check anti-duplicati
-
-### ✅ 5.5 Misure false per taglie non numeriche
-Fix: Measurement creata SOLO se il valore è numerico
-
----
-
-## 6. COSA RESTA DA FARE
-
-### 🔴 P0 — Critico (prossima sessione)
-
-- [ ] **`flutter analyze`** — girare e riportare output, deve essere 0 errori
-- [ ] **CupertinoLocalizations mancante** — aggiungere `GlobalCupertinoLocalizations.delegate`
-  in `localizationsDelegates` dentro `app.dart` (1 riga, fix facile)
-- [ ] **Null check operator on null value** — investigare, appare al runtime dopo avvio app
-- [ ] **Verificare che i 3 nuovi modelli** (`saved_item.dart`, `measurement.dart`,
-  `measurement_field.dart`) siano effettivamente usati dalla UI
-- [ ] **Tabelle conversione** — estendere come da Sezione 7
-- [ ] **Bug conversione cinture** — vedere Sezione 7
-
-### 🟠 P1 — Importante
-
-- [ ] Schermata salvataggio capo con:
-  - Campo etichetta (es. "Camicia papà")
-  - Selettore vestibilità: slim / regular / relaxed / oversize
-  - Toggle Modalità rapida ⇄ Modalità dettagliata
-  - Note generali
-- [ ] Validazione `isInRange()` su ogni input misura
-- [ ] Sicurezza: URL video sanificati (solo https, domini youtube.com / youtu.be)
-- [ ] Sicurezza: SVG admin — validazione formato + limite 50KB
-- [ ] Performance: lazy loading liste con `.builder`
-- [ ] Performance: cache parsing SVG
-
-### 🟡 P2 — Futuro
-
-- [ ] Esportazione scheda misure in PDF
-- [ ] Profili multipli (io, moglie, regalo)
-- [ ] Guida visiva per ogni misura (dove misurare sul corpo)
+### ✅ Sessioni precedenti
+- Admin button non rispondeva → `navigatorKey` in `app.dart`
+- Password default `cipriani2024` hardcoded → rimosso fallback
+- Schermata primo accesso admin → aggiunta
+- Password minima da 4 a 8 chars + almeno un numero
+- `deleteItem` ora cancella a cascata le misure
+- Migrazione v1→v2 atomica con check anti-duplicati
+- Misure false per taglie non numeriche → Measurement solo se valore numerico
 
 ---
 
-## 7. TABELLE CONVERSIONE — DA ESTENDERE
+## 7. TASK APERTI
 
-File da trovare: `size_conversions.dart` o equivalente.
+### 🔴 P0 — Flutter analyze (tutti in admin_page.dart, ~15 min)
+- [ ] Riga 221: `BuildContext` usato dopo gap async → aggiungere `mounted` check
+- [ ] Riga 304: variabile `error` non usata → rimuovere
+- [ ] Riga 465: `value` → `initialValue` (deprecato)
+- [ ] Riga 600: `value` → `initialValue` (deprecato)
 
-| Categoria | Problema | Fix richiesto |
-|---|---|---|
-| Cinture | Bug: usa waist size invece di lunghezza fisica in pollici | Lunghezza pollici = cm / 2.54. Separare le due misure |
-| Camicie colletto | Manca il 40 (range era 36-47) | Range 35-50 passi da 1 |
-| Pantaloni IT | Range 44-58 troppo stretto | Estendere a 38-66 |
-| Giacche/Completi IT | Range 44-58 troppo stretto | Estendere a 42-66 |
-| Scarpe EU | Mancano 34, 47, 48 | Range 34-48 |
-| Anelli IT | Scala incompleta | Range 6-30 |
-| Lettere | Solo XS-XXL | Estendere a XXS→5XL |
+### 🟠 P1 — Free stabile (~5h totali)
+- [ ] `app.dart`: aggiungere `GlobalCupertinoLocalizations.delegate` in localizationsDelegates
+- [ ] Validazione `isInRange()` su ogni input misura nella UI di salvataggio
+- [ ] Sicurezza: sanifica URL video (solo https + youtube.com/youtu.be) — già in `admin_auth_service.dart`, verificare che venga chiamato prima del lancio
+- [ ] Sicurezza: valida SVG admin (formato + max 50KB) — già in `admin_auth_service.dart`, verificare che venga chiamato al caricamento
+- [ ] Performance: lazy loading liste con `.builder` (GridView/ListView)
+- [ ] Performance: cache parsing SVG icone
+- [ ] Traduzioni FR/ES/DE/JP per ~30 chiavi campi misura v2
+- [ ] Eliminare file legacy: `lib/data/models/` e `lib/data/measurement_fields.dart`
 
-⚠️ **Importante:** la tabella lettere (S/M/L) NON va usata come fallback
-per anelli, occhiali, orecchini — per questi mostrare solo valore numerico.
+### 🔒 Pro — Versione a pagamento (~14–18h totali)
+- [ ] Sistema attivazione Pro: campo `isPro` in `AppSettings`, schermata sblocco, lucchetto UI (~2h)
+- [ ] Profili multipli: nuovo store DB `profiles`, UI selezione profilo (~4–6h)
+- [ ] Storico misure nel tempo: store con timestamp, grafici trend (~4–6h)
+- [ ] Esportazione PDF scheda misure: layout pulito con logo Cipriani (~3–4h)
+- [ ] Guida visiva interattiva: SVG per ogni MeasurementField, caricabili da admin (~2–3h)
+
+### 🟡 P2 — Futuro / da valutare
+- [ ] Test migrazione v1→v2 con DB reale (obbligatorio prima del rilascio)
+- [ ] Nome DB `cipriani_sizes.db` — confermare che corrisponda alla v1 (nessun git history disponibile)
 
 ---
 
@@ -182,34 +189,45 @@ per anelli, occhiali, orecchini — per questi mostrare solo valore numerico.
 _meta          → versione DB {version: 2}
 categories     → 7 categorie
 size_types     → 29 tipi di capo
-saved_sizes    → VECCHIO store v1 (NON cancellare)
+saved_sizes    → VECCHIO store v1 (NON cancellare — backup migrazione)
 saved_items    → NUOVO store v2 (SavedItem)
 measurements   → NUOVO store v2 (Measurement)
-admin_config   → configurazioni admin per tipo/lingua
-app_settings   → impostazioni app (logo, colori, password)
+admin_config   → configurazioni admin per tipo/lingua (video, descrizioni, SVG)
+app_settings   → impostazioni app (logo, colori, font, isPro)
 ```
 
 Relazione: `SizeType (1) ──< SavedItem (N) ──< Measurement (N)`
+
+**Da aggiungere per Pro:**
+```
+profiles       → profili multipli (nome, avatar, isPrimary)
+measure_history → storico misure con timestamp
+```
 
 ---
 
 ## 9. PRINCIPI DA NON VIOLARE
 
 1. App 100% offline — nessuna chiamata di rete
-2. `saved_size.dart` NON va cancellato
-3. Nessuna perdita di dati utente
-4. Codice e commenti in inglese, UI multilingua
-5. Mai "fatto" senza output reale di `flutter analyze`
+2. `saved_size.dart` NON va cancellato (serve migrazione)
+3. `lib/models/` è l'unica fonte di verità per i modelli (non `lib/data/models/`)
+4. Nessuna perdita di dati utente
+5. Codice e commenti in inglese, UI multilingua
+6. Mai "fatto" senza output reale di `flutter analyze`
+7. Mostrare diff prima di salvare modifiche
 
 ---
 
 ## 10. COMANDI UTILI
 
 ```powershell
+# Su nuovo PC — prima cosa da fare
+cd "C:\projects\PJ-ciprianileather.com\APP_cipriani_size_manager"
+flutter pub get
+
 # Avvia emulatore (da Android Studio → Virtual Device Manager → ▶️ Pixel 8)
 
 # Avvia app sull'emulatore
-cd "C:\projects\PJ-ciprianileather.com\APP_cipriani_size_manager"
 flutter run -d emulator-5554
 
 # Analisi errori
@@ -224,7 +242,7 @@ flutter build ios
 
 ---
 
-## 11. DIPENDENZE
+## 11. DIPENDENZE ATTUALI
 
 | Pacchetto | Versione | Scopo |
 |---|---|---|
@@ -237,6 +255,13 @@ flutter build ios
 | url_launcher | ^6.3.1 | Apertura video YouTube |
 | flutter_svg | ^2.0.17 | Supporto SVG |
 
+**Da aggiungere per Pro:**
+| Pacchetto | Scopo |
+|---|---|
+| pdf + printing | Esportazione PDF scheda misure |
+| fl_chart | Grafici storico misure |
+| in_app_purchase | Acquisto in-app (opzionale) |
+
 ---
 
-*Checkpoint creato il 04/06/2026 — inviare questo file a Claude Code all'inizio della prossima sessione*
+*Checkpoint aggiornato il 05/06/2026*
