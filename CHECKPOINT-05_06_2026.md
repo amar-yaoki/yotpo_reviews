@@ -1,89 +1,144 @@
-# CHECKPOINT — June 05, 2026
-# Project: myyotpo — Yotpo Module for PrestaShop
+# CHECKPOINT — 05 Giugno 2026 (aggiornato sessione sera)
+# Progetto: myyotpo — Yotpo Module for PrestaShop
 
-## Identity
+## Identità
 
-| Field | Value |
+| Campo | Valore |
 |-------|-------|
-| **Module** | myyotpo v1.4.7 |
-| **Stack** | PrestaShop 1.7+, PHP 8.2+ |
-| **Author** | Amar Amoretti — https://yaoki.academy |
+| **Modulo** | myyotpo v1.4.7 |
+| **Stack** | PrestaShop 1.7+, PHP 7.1+ (PS 1.7) / PHP 8.0+ (PS 8) |
+| **Autore** | Amar Amoretti — https://yaoki.academy |
 | **Email** | amar@yaoki.academy |
-| **Tel** | +39 344 4077052 |
-| **License** | Non-Commercial (LICENSE-NC.md) |
-| **Folder** | `public_html/modules/myyotpo/` |
+| **Licenza** | Non-Commercial (LICENSE-NC.md) |
+| **Cartella** | `C:\projects\PJ-ciprianileather.com-yotpo-module\public_html\modules\myyotpo\` |
+| **GitHub** | https://github.com/amar-yaoki/yotpo_reviews |
 
-## Current status
+---
 
-- ✅ Module working
-- ✅ MAP fixed: OAuth content-type corrected (form-urlencoded)
-- ✅ API version selector (⚙️ Dati Sito → API Version): v1 (Legacy) for PS 1.7+, v3 (Core API) for PS 8+
-- ✅ Non-Commercial license applied
-- ⏳ **NEEDS TESTING on live hosting**: upload YotpoOrder.php + HttpClient.php
+## Stato attuale
 
-## Bugs fixed (June 03, 2026)
+- ✅ **25 bug corretti** (4 critici, 10 high, 11 medium) — analisi incrociata Claude + OpenCode
+- ✅ **Sintassi PHP**: 0 errori su tutti i file
+- ✅ **Commit git**: `70d3e97` + `452c215` + `b31db1b` pushati su GitHub
+- ✅ **README.md** completo su GitHub
+- ⏳ **Da testare su live**: upload FTP + test MAP con ordine reale
 
-### OAuth content-type error (HttpClient.php)
-- Was sending JSON → Yotpo requires `application/x-www-form-urlencoded`
-- Fixed: separate curl with `http_build_query()` and correct header
+---
 
-### Deprecated API (YotpoOrder.php)
-- Was calling deprecated v1 endpoint
-- Migration to Core API v3 attempted, then restored to v1 (account not enabled for v3)
+## Bug corretti in questa sessione
 
-## New feature (June 05, 2026)
+### 🔴 Critici
+| # | File | Fix |
+|---|------|-----|
+| C1 | YotpoSignUp.php:77 | `$accessToken()` → `$accessToken` (Fatal Error) |
+| C2 | YotpoSignUp.php:195 | Guard `!is_array()` prima di accesso array su false |
+| C3 | myyotpo.php:390 | `$response` undefined → `$lastErrorResponse` + guard su return |
+| C4 | AdminYotpoMap.php:225 | Divisione per zero → guard `$count > 0` |
 
-### API version selector (v1 / v3)
-- New config `MY_YOTPO_API_VERSION` (default: `v1`)
-- Select field in module settings → Configure Yotpo section
-- **v1 (Legacy)**: uses OAuth `/oauth/token` + `/apps/{key}/purchases` — works with all PS 1.7+
-- **v3 (Core API)**: uses `/core/v3/stores/{id}/access_tokens` + `/core/v3/stores/{id}/orders` with Bearer token — requires PS 8+ and Yotpo account enabled for v3
-- `HttpClient.php`: `getApiVersion()` reads from Configuration; `accessToken()` routes to v1 or v3 auth; `executeApi()` accepts `$extraHeaders` for Bearer token
-- `YotpoOrder.php`: `makeMapRequest()` branches on API version
+### 🟠 High
+| # | File | Fix |
+|---|------|-----|
+| H1 | AdminYotpoMap.php:292 | `deletePurchase()` → `deletePurchases()` per bulk |
+| H2 | myyotpo.php:664 | `MY_YOTPO_BADGE` → `MY_YOTPO_BADGES` |
+| H3 | widget.tpl | XSS: tutti i `data-*` ora escapati con `\|escape:'html':'UTF-8'` |
+| H4 | MyYotpoLanguage.php | ISO `fl`→`fi` (Finnish), `vl`→`vi` (Vietnamese) |
+| H5 | HttpClient.php | `curl_error()` catturato e loggato |
+| H6 | HttpClient.php | DELETE/PUT ora includono body della request |
+| H7 | HttpClient.php | Response body incluso nel log errore API |
+| H8 | YotpoOrder.php | `makePastOrdersRequest` ora supporta API v3 |
+| H9 | YotpoReview.php | `getAverageScore` ora supporta API v3 con risposta normalizzata |
+| H10 | upgrade-1_4_7.php | Tutti i nuovi config keys inizializzati per chi fa upgrade |
 
-### Files modified
-- `classes/HttpClient.php` — v1/v3 auth, extra headers param in executeApi
-- `classes/YotpoOrder.php` — v3 MAP (single order) via Core API /orders endpoint
-- `myyotpo.php` — install/uninstall/postProcess/postValidation for `MY_YOTPO_API_VERSION`
-- `classes/FormBuilder.php` — select field for API version
+### 🟡 Medium
+| # | File | Fix |
+|---|------|-----|
+| M1 | MyYotpoService.php | `pSQL()` → `(int)` per valori SQL numerici |
+| M2 | myyotpo.php:213 | `Media::addJsDef()` con compat check PS 8.1+ |
+| M3 | myyotpo.php:742 | CSRF token check su AJAX endpoint |
+| M4 | myyotpo.php:88 | `{$$hook}` → `{$hook}` (typo variabile variabile) |
+| M5 | translations/es.php | 3 stringhe tradotte in spagnolo |
+| M6 | myyotpo.php:390 | Guard `!empty($pastOrders)` + deduplicazione |
+| M7 | widget.tpl | ID HTML unici: `y-badges-checkout`, `y-badges-footer`, `y-embedded-widget-top/recent` |
+| M8 | widget.tpl | Schema `telephone` mostrava `shop.name` → ora `shop.phone` |
+| M9 | widget.js | Null pointer guard su `.yotpo.testimonials` |
+| M10 | myyotpo.php:259 | Validazione email duplicata rimossa |
+| M11 | YotpoSignUp.php:173 | Tipo `string $success` → `bool $success` in `response()` |
 
-### Admin UI + i18n refresh
-- `views/css/admin.css` — header card, feature grid, status badges
-- `views/templates/admin/modal.tpl` — cleaner layout, badges, inline JS with closest()
-- `views/templates/admin/help.tpl` — header card + icon grid
-- `classes/FormBuilder.php` — tabs reordered (API, Content, Display, Schema, Past Orders), better labels/descriptions
-- `translations/it.php` — **new** full Italian translation (156 strings)
-- `translations/es.php` — regenerated, old entries preserved + new English placeholders
-- `translations/cb.php` — deleted (codice custom obsoleto)
+---
 
-## File structure
+## Architettura API
 
 ```
-public_html/modules/myyotpo/
-├── myyotpo.php                       ← Module entry point
-├── config.xml                        ← PrestaShop config
-├── LICENSE-NC.md                     ← Non-Commercial License
-├── classes/
-│   ├── HttpClient.php                ← API client (v1/v3 auth)
-│   ├── YotpoOrder.php                ← Orders (v1/v3 MAP)
-│   ├── MyYotpoService.php            ← Service (firstname/lastname)
-│   ├── YotpoReview.php               ← Reviews
-│   ├── YotpoSignUp.php               ← Registration
-│   ├── YotpoHelper.php               ← Utilities
-│   ├── FormBuilder.php               ← Admin forms (API version select)
-│   ├── MyYotpoInstall.php            ← Installation
-│   └── MyYotpoLanguage.php           ← Multi-language
-├── controllers/
-│   ├── admin/AdminYotpoMap.php       ← Admin MAP
-│   └── front/testimonials.php        ← Frontend
-├── views/                            ← Templates + CSS + JS
-├── upgrade/                          ← Upgrade scripts v1.4.0→1.4.7
-└── translations/                     ← Translations (CB, ES)
+API v1 (Legacy — default):
+  Auth:   POST /oauth/token (form-urlencoded)
+  MAP:    POST /apps/{key}/purchases
+  Past:   POST /apps/{key}/purchases/mass_create
+  Score:  GET  /products/{key}/{sku}/bottomline
+
+API v3 (Core API — PS 8+ con account abilitato):
+  Auth:   POST /core/v3/stores/{key}/access_tokens (Bearer)
+  MAP:    POST /core/v3/stores/{key}/orders
+  Past:   POST /core/v3/stores/{key}/orders/mass_create
+  Score:  GET  /core/v3/stores/{key}/reviews/stats
 ```
 
-## Next steps
+---
 
-- [ ] Upload to live hosting and test MAP
-- [ ] Move an order to "Delivered" or "Review Reminder"
-- [ ] Check PrestaShop logs for "Yotpo" messages
-- [ ] Switch to v3 and test on PS 8+ (once account is enabled for Core API v3)
+## Config keys PrestaShop
+
+```
+MY_YOTPO_API_KEY           → App Key Yotpo
+MY_YOTPO_API_SECRET        → Secret Token Yotpo
+MY_YOTPO_ACCOUNT_ID        → Account ID (opzionale)
+MY_YOTPO_API_VERSION       → 'v1' | 'v3' (default: v1)
+MY_YOTPO_DEFAULT_LANGUAGE  → Lingua fallback widget
+MY_YOTPO_OS_FINISHED       → JSON array ID stati ordine trigger MAP
+MY_YOTPO_REVIEWS_WIDGET    → bool
+MY_YOTPO_REVIEWS_TAB       → bool
+MY_YOTPO_STAR_RATING       → bool
+MY_YOTPO_STAR_RATING_LIST  → bool
+MY_YOTPO_EMBEDDED_TOP_PRODUCTS → bool
+MY_YOTPO_EMBEDDED_RECENT_REVIEWS → bool
+MY_YOTPO_BADGES            → bool
+MY_YOTPO_PRODUCT_SCHEMA    → bool
+MY_YOTPO_STORE_SCHEMA      → bool
+MY_YOTPO_COMMUNITY_QA      → bool
+MY_YOTPO_PAST_ORDERS_DAYS_BACK → int (default 90)
+MY_YOTPO_PAST_ORDERS_LIMIT     → int (default 90)
+MY_YOTPO_PAST_ORDERS_BULK_SIZE → int (default 30)
+```
+
+---
+
+## Prossimi passi
+
+### ⏳ Da fare subito
+1. **Backup DB** — esporta tabella `ps_configuration` da phpMyAdmin
+2. **Upload FTP** — sovrascrivere i file modificati sul live (NON disinstallare)
+3. **Test MAP** — spostare un ordine allo stato trigger e verificare log PS
+4. **Verifica v3** — se account Yotpo è abilitato per Core API, testare con API v3
+
+### File da caricare sul live
+```
+classes/HttpClient.php
+classes/YotpoOrder.php
+classes/YotpoReview.php
+classes/YotpoSignUp.php
+classes/MyYotpoLanguage.php
+classes/MyYotpoService.php
+controllers/admin/AdminYotpoMap.php
+myyotpo.php
+upgrade/upgrade-1_4_7.php
+views/templates/hook/widget.tpl
+views/js/widget.js
+translations/es.php
+```
+
+### 🔜 Prossima sessione
+- Creare repo GitHub per **SAF** (PJ-amar-security-admin-framework)
+- Verificare fix OpenCode su SAF (S1-S10) e committare
+- Testare MAP su live dopo upload
+
+---
+
+*Checkpoint aggiornato — 05/06/2026 sessione sera*
