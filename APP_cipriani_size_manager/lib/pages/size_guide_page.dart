@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../services/admin_auth_service.dart';
 import '../database/database_helper.dart';
 import '../models/size_type.dart';
 import '../models/saved_size.dart';
@@ -66,6 +67,7 @@ class _SizeGuidePageState extends State<SizeGuidePage> {
   }
 
   void _openVideo(String url) async {
+    if (!AdminAuthService.isValidUrl(url)) return;
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);

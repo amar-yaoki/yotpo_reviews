@@ -77,6 +77,20 @@ class AdminAuthService {
     }
   }
 
+  /// Validates a video URL: must be https and from youtube.com or youtu.be.
+  /// Empty string is allowed (means no video configured).
+  static bool isValidUrl(String url) {
+    if (url.isEmpty) return true;
+    final uri = Uri.tryParse(url);
+    if (uri == null) return false;
+    if (uri.scheme != 'https') return false;
+    final host = uri.host.toLowerCase();
+    return host == 'youtube.com' ||
+        host == 'www.youtube.com' ||
+        host == 'youtu.be' ||
+        host == 'm.youtube.com';
+  }
+
   static String _randomSalt() {
     final r = List<int>.generate(16, (_) => DateTime.now().microsecondsSinceEpoch % 256);
     return base64Encode(r);

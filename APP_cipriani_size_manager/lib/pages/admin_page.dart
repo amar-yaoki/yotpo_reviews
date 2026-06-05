@@ -150,12 +150,21 @@ class _AdminPageState extends State<AdminPage> {
 
   Future<void> _saveGuide() async {
     if (_selected == null) return;
+    final videoUrl = _videoCtrl.text.trim();
+    if (!AdminAuthService.isValidUrl(videoUrl)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('URL non valido: usa solo https://youtube.com o https://youtu.be'),
+        ),
+      );
+      return;
+    }
     try {
       await _db.saveConfig(AdminConfig(
         sizeTypeId: _selected!.id!,
         language: _lang,
         description: _descCtrl.text.trim(),
-        videoUrl: _videoCtrl.text.trim(),
+        videoUrl: videoUrl,
         videoLanguage: _videoLangCtrl.text.trim(),
       ));
       if (!mounted) return;
