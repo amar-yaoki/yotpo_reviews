@@ -2,7 +2,6 @@
 
 Integrates Yotpo product reviews, star ratings, trust badge, and post-purchase review request emails into PrestaShop.
 
-Built and used in production for [ciprianileather.com](https://ciprianileather.com).  
 Developed by [Amar Amoretti](https://yaoki.academy) — yaoki.academy
 
 ---
@@ -80,7 +79,7 @@ POST https://api.yotpo.com/core/v3/stores/{store_id}/orders
 
 ## Disclaimer
 
-This module was built and tested in a specific production environment. It has not been tested across every PrestaShop configuration or hosting setup. It is released to the community as-is in the hope that it can be useful and improved. Bug reports, feedback, and pull requests are welcome.
+This module has not been tested across every PrestaShop configuration or hosting setup. It is released to the community as-is in the hope that it can be useful and improved. Bug reports, feedback, and pull requests are welcome.
 
 ---
 
